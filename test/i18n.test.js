@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { LANGUAGES, FALLBACK } from '../src/lang/index.js';
+import { ROBOT_IDS } from '../src/robots.js';
+
+const flat = (node, path = '') => (typeof node === 'object'
+  ? Object.entries(node).flatMap(([k, v]) => flat(v, path ? `${path}.${k}` : k)) : [[path, node]]);
+const holes = (s) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort().join();
+
+test('alle Sprachen haben dieselben Schlüssel und Platzhalter', () => {
+  const ref = new Map(flat(LANGUAGES[FALLBACK]));
+  for (const [code, lang] of Object.entries(LANGUAGES)) {
+    const own = new Map(flat(lang));
+    assert.deepEqual([...own.keys()].sort(), [...ref.keys()].sort(), code);
+    for (const [k, v] of own) assert.equal(holes(v), holes(ref.get(k)), `${code}: ${k}`);
+    for (const id of ROBOT_IDS) assert.equal(lang.robots[id].length, 2);
+  }
+});

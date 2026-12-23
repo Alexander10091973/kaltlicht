@@ -1,0 +1,408 @@
+// Bildschirm, Menüs und Hauptschleife. Die Spielregeln stehen in game.js.
+import { Game } from './game.js';
+import { Input } from './input.js';
+import { ROBOTS } from './robots.js';
+import { LINKS } from './world.js';
+import { makeRng } from './rng.js';
+import { createDuel } from './duel.js';
+import { DuelView } from './duelview.js';
+import { createAudio } from './audio.js';
+import { drawRobot, buildFloor, drawTileFx, drawShot, drawTitleScene } from './art.js';
+import { t, initLanguage, setLanguage, getLanguage, languages } from './i18n.js';
+
+const $ = (id) => document.getElementById(id);
+const canvas = $('stage'), ctx = canvas.getContext('2d', { alpha: false });
+const audio = createAudio();
+const input = new Input(canvas, { fire: $('fire'), couple: $('couple'), use: $('use'), pause: $('pause') });
+const STEP = 1 / 60;
+const SAVE = 'kaltlicht.save', BEST = 'kaltlicht.best';
+const store = {
+  get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } },
+  set(key, value) { try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value)); } catch { /* Speicher gesperrt */ } },
+};
+
+let W = 0, H = 0, dpr = 1, tile = 40;
+let mode = 'title'; // title | play | duel | pause | end
+let game = null, duelView = null, floor = null, floorLevel = -1, fog = null;
+let clock = 0, acc = 0, prev = 0, shake = 0, fade = 0, messageTimer = 0, endTimer = 0;
+const cam = { x: 0, y: 0 };
+let particles = [];
+const robotName = (id) => t(`robots.${id}.0`), sectionName = (id) => t(`sections.${id}`);
+
+function resize() {
+  W = innerWidth; H = innerHeight;
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  tile = Math.round(Math.max(30, Math.min(72, Math.min(W, H) / 9.5)));
+  floorLevel = -1;
+}
+addEventListener('resize', resize);
+
+// --- Menüs ---------------------------------------------------------------
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+function button(label, action, main = false) {
+  return el('button', { type: 'button', className: main ? 'main' : '', textContent: label, onclick: () => { audio.unlock(); audio.play('ui'); action(); } });
+}
+function showMenu(veil, ...nodes) {
+  $('menu').className = veil ? 'veil' : '';
+  $('menu').replaceChildren(...nodes);
+}
+
+function settingsRow(redraw) {
+  const row = el('div', { className: 'row' });
+  for (const { code, label } of languages()) {
+    const b = button(label, () => { setLanguage(code); labelHud(); redraw(); });
+    b.lang = code;
+    b.setAttribute('aria-pressed', code === getLanguage());
+    row.append(b);
+  }
+  return row;
+}
+const soundButton = (redraw) => button(`${t('menu.sound')}: ${t(audio.muted ? 'menu.off' : 'menu.on')}`, () => { audio.setMuted(!audio.muted); redraw(); });
+
+function showTitle(confirm = false) {
+  mode = 'title'; game = null; duelView = null;
+  $('hud').hidden = true;
+  audio.music('title');
+  const save = store.get(SAVE), best = store.get(BEST);
+  const sheet = el('div', { className: 'sheet' }, el('h1', { textContent: 'Kaltlicht' }), el('p', { className: 'tag', textContent: t('menu.tagline') }));
+  if (save) sheet.append(button(t('menu.resume'), () => start(save), true));
+  sheet.append(button(t('menu.start'), () => (save && !confirm ? showTitle(true) : start(null)), !save));
+  if (confirm) sheet.append(el('p', { className: 'note', textContent: t('menu.overwrite') }));
+  sheet.append(button(t('menu.help'), () => showHelp(showTitle)), soundButton(showTitle), settingsRow(showTitle));
+  if (best) sheet.append(el('p', { className: 'note', textContent: t('menu.best', { score: best }) }));
+  showMenu(false, sheet);
+}
+
+function showHelp(back) {
+  const sheet = el('div', { className: 'sheet wide' }, el('h2', { textContent: t('menu.help') }));
+  for (const key of ['story', 'goal', 'couple', 'heat', 'duel', 'touch', 'keys']) sheet.append(el('p', { textContent: t(`help.${key}`) }));
+  sheet.append(button(t('menu.back'), () => back(), true));
+  showMenu(true, sheet);
+  $('menu').scrollTop = 0;
+}
+
+const NODES = [[48, 60], [136, 60], [224, 28], [136, 160], [224, 112], [312, 78], [224, 200], [312, 180]];
+function stationMap() {
+  const link = LINKS.map(([a, b]) => `<line class="link" x1="${NODES[a][0]}" y1="${NODES[a][1]}" x2="${NODES[b][0]}" y2="${NODES[b][1]}"/>`).join('');
+  const nodes = game.levels.map((l, i) => {
+    const [x, y] = NODES[i];
+    return `<g class="${l.cleared ? 'warm' : ''} ${i === game.levelId ? 'here' : ''} ${l.visited ? '' : 'dark'}"><circle cx="${x}" cy="${y}" r="17"/><text class="count" x="${x}" y="${y + 6}">${l.cleared ? '✓' : l.visited ? l.robots.length : '?'}</text><text x="${x}" y="${y + 33}">${sectionName(i)}</text></g>`;
+  }).join('');
+  return `<svg id="map" viewBox="0 0 360 244">${link}${nodes}</svg>`;
+}
+
+function showPause() {
+  mode = 'pause';
+  input.reset();
+  save();
+  const sheet = el('div', { className: 'sheet' }, el('h2', { textContent: t('menu.pause') }));
+  sheet.insertAdjacentHTML('beforeend', stationMap());
+  sheet.append(button(t('menu.resume'), resume, true), button(t('menu.help'), () => showHelp(showPause)), soundButton(showPause), settingsRow(showPause), button(t('menu.quit'), showTitle));
+  showMenu(true, sheet);
+}
+function resume() {
+  showMenu(false);
+  mode = duelView ? 'duel' : 'play';
+  prev = performance.now(); acc = 0;
+}
+
+function showEnd() {
+  const won = game.over === 'won', best = store.get(BEST) ?? 0, record = game.score > best;
+  if (record) store.set(BEST, game.score);
+  const key = won ? 'win' : 'over';
+  const sheet = el('div', { className: 'sheet' }, el('h2', { textContent: t(`end.${key}Title`) }), el('p', { textContent: t(`end.${key}Text`) }), el('p', { textContent: t('end.score', { score: game.score }) }));
+  if (record) sheet.append(el('p', { className: 'note', textContent: t('end.record') }));
+  sheet.append(button(t('menu.start'), () => start(null), true), button(t('menu.quit'), showTitle));
+  $('hud').hidden = true;
+  showMenu(true, sheet);
+}
+
+// --- Spielstart und Speichern --------------------------------------------
+function start(saved) {
+  try { game = new Game({ save: saved }); } catch (err) { console.error('Spielstand unlesbar, neuer Lauf', err); game = new Game(); }
+  showMenu(false);
+  duelView = null; particles = []; floorLevel = -1; mode = 'play'; endTimer = 0;
+  prev = performance.now(); acc = 0;
+  input.reset();
+  labelHud();
+  $('hud').hidden = false;
+  enterLevel();
+  if (!saved) say(t('msg.hint1'), 4);
+}
+function save() { if (game && !game.over) store.set(SAVE, game.toSave()); }
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  save();
+  if (mode === 'play' || mode === 'duel') showPause();
+});
+
+function enterLevel() {
+  cam.x = game.player.x; cam.y = game.player.y;
+  particles = []; fade = 1;
+  audio.music(game.level.cleared ? 'warm' : 'cold');
+  say(sectionName(game.levelId), 2);
+}
+
+function say(text, seconds = 2.2, warm = false) {
+  $('message').textContent = text;
+  $('message').className = `show${warm ? ' warm' : ''}`;
+  messageTimer = seconds;
+}
+
+function labelHud() {
+  $('fire').textContent = t('hud.fire');
+  $('couple').textContent = t('hud.couple');
+}
+
+// --- Ereignisse aus dem Spiel --------------------------------------------
+function burst(x, y, n, colors, speed) {
+  for (let i = 0; i < n && particles.length < 160; i++) {
+    const a = Math.random() * 6.28, v = speed * (0.3 + Math.random() * 0.7), life = 0.25 + Math.random() * 0.5;
+    particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life, max: life, size: 0.05 + Math.random() * 0.09, color: colors[i % colors.length] });
+  }
+}
+const EMBER = ['#ffb24a', '#ff7a2e', '#fff3da'], ICE = ['#8fd8ee', '#d9f6ff', '#4aa3bd'];
+
+function handle(e) {
+  const pan = e.x === undefined ? 0 : Math.max(-1, Math.min(1, (e.x - cam.x) / 8));
+  const play = (name, gain = 1) => audio.play(name, { pan, gain });
+  switch (e.type) {
+    case 'shoot': play(`shoot_${e.kind}`, 0.8); break;
+    case 'spark': burst(e.x, e.y, 4, e.warm ? EMBER : ICE, 2); break;
+    case 'hit': play('hit'); burst(e.x, e.y, 6, ICE, 3); break;
+    case 'hurt': play('hurt'); shake = Math.max(shake, 0.25); burst(e.x, e.y, 6, EMBER, 3); break;
+    case 'explode': play('explode'); shake = Math.max(shake, 0.4); burst(e.x, e.y, 34, [...EMBER, '#4aa3bd'], 6); break;
+    case 'door': play('door', 0.5); break;
+    case 'well': play('well', 0.7); burst(e.x, e.y, 4, EMBER, 1.5); break;
+    case 'leap': play('couple_on'); burst(e.x, e.y, 8, EMBER, 2); break;
+    case 'duel': openDuel(e.enemy); break;
+    case 'possessed': say(t('msg.possessed', { name: robotName(e.id), job: t(`robots.${e.id}.1`) }), 2.4, true); burst(e.x, e.y, 26, EMBER, 5); break;
+    case 'lostDuel': play('couple_fail'); say(t('msg.lostDuel')); break;
+    case 'lostHost': say(t('msg.lostHost')); break;
+    case 'cooling': play('cool_warning'); say(t('msg.cooling')); break;
+    case 'frozen': play('explode', 0.6); burst(e.x, e.y, 30, ICE, 4); say(t('msg.frozen'), 3); break;
+    case 'console': play('console'); say(t('msg.map')); break;
+    case 'travel': play('shaft'); enterLevel(); save(); break;
+    case 'cleared': play('clear'); audio.music('warm'); say(t('msg.cleared', { name: sectionName(e.level) }), 3.5, true); hintLater(); save(); break;
+    case 'over': play('gameover'); finish(); break;
+    case 'won': play('victory'); finish(); break;
+  }
+}
+let hint = 0;
+function hintLater() { if (game.levels.filter((l) => l.cleared).length === 1) hint = 4; }
+function finish() { audio.music('off'); store.set(SAVE, null); endTimer = 2.2; }
+
+function openDuel(enemy) {
+  const state = createDuel({ playerTier: ROBOTS[game.player.id].tier, enemyTier: ROBOTS[enemy.id].tier, rng: makeRng((Math.random() * 2 ** 31) | 0) });
+  duelView = new DuelView({
+    state, playerId: game.player.id, enemyId: enemy.id, drawRobot, audio,
+    onDone(winner) {
+      duelView = null; mode = 'play';
+      input.reset();
+      $('hud').hidden = false;
+      game.resolveDuel(winner);
+      audio.music(game.level.cleared ? 'warm' : 'cold');
+    },
+  });
+  mode = 'duel';
+  $('hud').hidden = true;
+  $('message').className = '';
+  audio.music('duel');
+}
+for (const [event, type] of [['pointerdown', 'down'], ['pointermove', 'move'], ['pointerup', 'up'], ['pointercancel', 'up']]) {
+  canvas.addEventListener(event, (e) => { if (mode === 'duel') { e.preventDefault(); duelView?.pointer(type, e.clientX, e.clientY); } });
+}
+addEventListener('keydown', (e) => { if (mode === 'duel' && e.code !== 'Escape' && e.code !== 'KeyP') duelView?.key(e.code); });
+for (const e of ['pointerdown', 'keydown', 'touchend']) addEventListener(e, () => audio.unlock());
+
+/** Zurück-Taste der Android-App: true = im Spiel verarbeitet. */
+window.kaltlichtBack = () => {
+  if (mode === 'title') { if (document.querySelector('h1')) return false; showTitle(); return true; }
+  if (mode === 'play' || mode === 'duel') { if (game.over) showTitle(); else showPause(); } else resume();
+  return true;
+};
+
+// --- Zeichnen --------------------------------------------------------------
+const glow = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'), r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  r.addColorStop(0, 'rgba(255,190,100,.42)'); r.addColorStop(0.5, 'rgba(255,160,70,.13)'); r.addColorStop(1, 'rgba(255,150,60,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 256, 256);
+  return c;
+})();
+
+function prepareLevel() {
+  const l = game.level;
+  floor = buildFloor(l, Math.min(64, Math.round(tile * dpr)));
+  fog = document.createElement('canvas'); fog.width = l.w; fog.height = l.h;
+  fog.ctx = fog.getContext('2d');
+  fog.data = fog.ctx.createImageData(l.w, l.h);
+  fog.alpha = new Float32Array(l.w * l.h).fill(250);
+  floorLevel = game.levelId;
+}
+
+function drawFog(dt) {
+  const l = game.level, k = 1 - Math.exp(-dt * 9), dim = 165 - 75 * l.warmth;
+  for (let i = 0; i < fog.alpha.length; i++) {
+    const want = game.visible[i] ? 0 : l.explored[i] ? dim : 250;
+    fog.alpha[i] += (want - fog.alpha[i]) * k;
+    const o = i * 4;
+    fog.data.data[o] = 3; fog.data.data[o + 1] = 14; fog.data.data[o + 2] = 20; fog.data.data[o + 3] = fog.alpha[i];
+  }
+  fog.ctx.putImageData(fog.data, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(fog, 0, 0, l.w * tile, l.h * tile);
+}
+
+function drawMini() {
+  const l = game.level, s = W < 500 ? 2 : 3, x0 = Math.round(W - l.w * s - 14), y0 = 92;
+  ctx.save();
+  ctx.translate(x0, y0);
+  ctx.globalAlpha = 0.8;
+  for (let y = 0; y < l.h; y++) for (let x = 0; x < l.w; x++) {
+    const i = y * l.w + x, k = l.tiles[i];
+    if (!l.explored[i] || k === 0) continue;
+    ctx.fillStyle = k === 4 ? '#e8f4f2' : k === 5 ? '#ff7a2e' : k === 2 ? (l.cleared ? '#a4672a' : '#3f7b8c') : '#0c2832';
+    ctx.fillRect(x * s, y * s, s, s);
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#ffb24a';
+  ctx.fillRect(game.player.x * s - 2.5, game.player.y * s - 2.5, 5, 5);
+  if (l.mapped) { ctx.fillStyle = '#8fd8ee'; for (const r of l.robots) ctx.fillRect(r.x * s - 1.5, r.y * s - 1.5, 3, 3); }
+  ctx.restore();
+}
+
+function drawPlay(dt) {
+  if (floorLevel !== game.levelId) prepareLevel();
+  const l = game.level, p = game.player;
+  const k = 1 - Math.exp(-dt * 7);
+  cam.x += (p.x + p.vx * 0.18 - cam.x) * k; cam.y += (p.y + p.vy * 0.18 - cam.y) * k;
+  shake = Math.max(0, shake - dt);
+  const sx = (Math.random() - 0.5) * shake * 14, sy = (Math.random() - 0.5) * shake * 14;
+  const ox = Math.round((W / 2 - cam.x * tile + sx) * dpr) / dpr, oy = Math.round((H / 2 - cam.y * tile + sy) * dpr) / dpr;
+  const view = { x0: Math.max(0, Math.floor(-ox / tile)), y0: Math.max(0, Math.floor(-oy / tile)), x1: Math.min(l.w, Math.ceil((W - ox) / tile)), y1: Math.min(l.h, Math.ceil((H - oy) / tile)), tilePx: tile };
+
+  ctx.fillStyle = '#030e14';
+  ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.translate(ox, oy);
+  if (l.warmth < 1) ctx.drawImage(floor.cold, 0, 0, l.w * tile, l.h * tile);
+  if (l.warmth > 0) { ctx.globalAlpha = l.warmth; ctx.drawImage(floor.warm, 0, 0, l.w * tile, l.h * tile); ctx.globalAlpha = 1; }
+  drawTileFx(ctx, l, view, clock);
+
+  const glowSize = tile * 9;
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.drawImage(glow, p.x * tile - glowSize / 2, p.y * tile - glowSize / 2, glowSize, glowSize);
+  ctx.globalCompositeOperation = 'source-over';
+
+  for (const r of l.robots) {
+    if (!game.canSee(r)) continue;
+    const size = ROBOTS[r.id].radius * 2.3 * tile;
+    drawRobot(ctx, r.id, r.x * tile, r.y * tile, size, { angle: r.angle, t: clock + r.think, moving: Math.hypot(r.vx, r.vy) > 0.3, hurt: r.hurt * 5, possessed: false, frozen: r.stun > 0 });
+    const full = ROBOTS[r.id].hp;
+    if (r.hp < full) {
+      ctx.fillStyle = '#04101588'; ctx.fillRect(r.x * tile - 14, r.y * tile - size * 0.72, 28, 4);
+      ctx.fillStyle = '#8fd8ee'; ctx.fillRect(r.x * tile - 14, r.y * tile - size * 0.72, (28 * r.hp) / full, 4);
+    }
+    if (r.alert > 0 && ROBOTS[r.id].weapon.kind !== 'ram') {
+      ctx.fillStyle = '#ff6a4a';
+      ctx.beginPath(); ctx.arc(r.x * tile, r.y * tile - size * 0.9, 3.5, 0, 7); ctx.fill();
+    }
+  }
+  if (game.over !== 'lost' && (p.safe === 0 || Math.floor(clock * 12) % 3)) {
+    drawRobot(ctx, p.id, p.x * tile, p.y * tile, ROBOTS[p.id].radius * 2.3 * tile, { angle: p.angle, t: clock, moving: Math.hypot(p.vx, p.vy) > 0.3, hurt: p.hurt * 4, possessed: true, frozen: false });
+  }
+  for (const s of game.shots) drawShot(ctx, s, tile, clock);
+  for (const q of particles) {
+    q.life -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 1 - 3 * dt; q.vy *= 1 - 3 * dt;
+    ctx.globalAlpha = Math.max(0, q.life / q.max);
+    ctx.fillStyle = q.color;
+    ctx.fillRect((q.x - q.size / 2) * tile, (q.y - q.size / 2) * tile, q.size * tile, q.size * tile);
+  }
+  ctx.globalAlpha = 1;
+  particles = particles.filter((q) => q.life > 0);
+  drawFog(dt);
+  ctx.restore();
+  drawMini();
+
+  if (input.stick && mode === 'play') {
+    const s = input.stick;
+    ctx.lineWidth = 2; ctx.strokeStyle = '#e8f4f255'; ctx.fillStyle = '#e8f4f244';
+    ctx.beginPath(); ctx.arc(s.x0, s.y0, 52, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.arc(s.x, s.y, 24, 0, 7); ctx.fill();
+  }
+  if (fade > 0) { ctx.fillStyle = `rgba(3,14,20,${fade})`; ctx.fillRect(0, 0, W, H); fade = Math.max(0, fade - dt * 2.5); }
+}
+
+const shown = {};
+function setText(id, text) { if (shown[id] !== text) { shown[id] = text; $(id).textContent = text; } }
+function updateHud() {
+  const p = game.player, spec = ROBOTS[p.id], host = p.id !== 'motte';
+  setText('body', robotName(p.id));
+  setText('section', sectionName(game.levelId));
+  setText('machines', t('hud.machines', { n: game.level.robots.length }));
+  setText('score', String(game.score));
+  $('hp').style.transform = `scaleX(${Math.max(0, p.hp / spec.hp)})`;
+  $('hp').parentNode.classList.toggle('low', p.hp < spec.hp * 0.3);
+  $('heatbar').hidden = !host;
+  if (host) { $('heat').style.transform = `scaleX(${Math.max(0, p.heat / spec.heat)})`; $('heatbar').classList.toggle('low', p.heat < 12); }
+  $('fire').disabled = spec.weapon.kind === 'ram';
+  $('couple').classList.toggle('wait', p.leapPause > 0);
+  $('hud').classList.toggle('touch', input.touched);
+  const c = game.context;
+  $('use').hidden = !c;
+  if (c) setText('use', c.kind === 'shaft' ? t('hud.shaftTo', { name: sectionName(c.shaft.link) }) : t('hud.console'));
+}
+
+// --- Hauptschleife ---------------------------------------------------------
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.1, Math.max(0, (now - prev) / 1000));
+  prev = now;
+  clock += dt;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (messageTimer > 0 && (messageTimer -= dt) <= 0) $('message').classList.remove('show');
+
+  if (!game) { input.pulses.clear(); drawTitleScene(ctx, W, H, clock); return; }
+  if (mode === 'play') {
+    const ox = W / 2 - cam.x * tile, oy = H / 2 - cam.y * tile;
+    let command = input.read({ x: game.player.x * tile + ox, y: game.player.y * tile + oy });
+    if (command.mute) audio.setMuted(!audio.muted);
+    if (command.pause && !game.over) { showPause(); return; }
+    acc += dt;
+    while (acc >= STEP && mode === 'play') {
+      acc -= STEP;
+      game.update(STEP, command);
+      command = { ...command, couple: false, use: false };
+      for (const e of game.events.splice(0)) handle(e);
+    }
+    for (const e of game.events.splice(0)) handle(e);
+    if (hint > 0 && (hint -= dt) <= 0) say(t('msg.hint2'), 3.5);
+    if (endTimer > 0 && (endTimer -= dt) <= 0) { mode = 'end'; showEnd(); }
+  }
+  if (mode === 'duel') {
+    if (input.pulses.has('pause')) { showPause(); return; }
+    input.pulses.clear();
+    duelView.update(dt);
+    if (duelView) { duelView.draw(ctx, W, H); return; }
+    for (const e of game.events.splice(0)) handle(e);
+  }
+  if (mode === 'pause') {
+    if (input.pulses.has('pause')) { input.pulses.clear(); resume(); return; }
+    input.pulses.clear();
+    if (duelView) { duelView.draw(ctx, W, H); return; }
+  }
+  drawPlay(mode === 'pause' ? 0 : dt);
+  updateHud();
+}
+
+initLanguage();
+resize();
+showTitle();
+requestAnimationFrame(frame);
+if (new URLSearchParams(location.search).has('debug')) window.kaltlicht = { get game() { return game; }, get mode() { return mode; }, get duel() { return duelView; } };

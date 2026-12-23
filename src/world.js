@@ -1,0 +1,208 @@
+// Erzeugt die Anlage Kaltgrund: acht Sektionen aus Räumen, Gängen, Türen und Schächten.
+// Ohne DOM. Gleicher Seed ergibt gleiche Anlage.
+import { makeRng } from './rng.js';
+import { T } from './tiles.js';
+
+export const LINKS = [[0, 1], [1, 2], [1, 3], [2, 4], [3, 4], [4, 5], [3, 6], [5, 7], [6, 7]];
+
+// corridor: Neigung zu Gängen, open: breite Durchbrüche, drop: fehlende Räume, crates: Kistendichte
+const PLANS = [
+  { w: 26, h: 20, corridor: 0.4, open: 0.3, drop: 0.1, crates: 0.03, crew: ['assel', 'assel', 'assel', 'grille', 'grille', 'grille'] },
+  { w: 30, h: 24, corridor: 0.3, open: 0.5, drop: 0.1, crates: 0.05, crew: ['assel', 'assel', 'grille', 'grille', 'krabbe', 'krabbe', 'grille', 'assel'] },
+  { w: 34, h: 24, corridor: 0.7, open: 0.1, drop: 0.2, crates: 0.03, crew: ['assel', 'grille', 'grille', 'krabbe', 'krabbe', 'egel', 'egel', 'krabbe'] },
+  { w: 32, h: 26, corridor: 0.4, open: 0.4, drop: 0.15, crates: 0.07, crew: ['assel', 'grille', 'krabbe', 'krabbe', 'egel', 'egel', 'egel', 'hornisse'] },
+  { w: 38, h: 26, corridor: 0.8, open: 0.1, drop: 0.2, crates: 0.05, crew: ['grille', 'krabbe', 'egel', 'egel', 'hornisse', 'hornisse', 'hornisse', 'dachs', 'egel'] },
+  { w: 40, h: 28, corridor: 0.3, open: 0.6, drop: 0.15, crates: 0.03, crew: ['krabbe', 'egel', 'hornisse', 'hornisse', 'dachs', 'dachs', 'dachs', 'hornisse', 'luchs'] },
+  { w: 38, h: 32, corridor: 0.5, open: 0.3, drop: 0.25, crates: 0.06, crew: ['egel', 'hornisse', 'dachs', 'dachs', 'dachs', 'luchs', 'luchs', 'dachs', 'hornisse'] },
+  { w: 42, h: 32, corridor: 0.5, open: 0.5, drop: 0.2, crates: 0.03, crew: ['hornisse', 'dachs', 'luchs', 'luchs', 'luchs', 'hirsch', 'hirsch', 'dachs', 'hornisse', 'luchs'] },
+];
+
+export const tileAt = (level, x, y) => (x < 0 || y < 0 || x >= level.w || y >= level.h ? T.VOID : level.tiles[y * level.w + x]);
+export const blocksMove = (tile) => tile === T.WALL || tile === T.VOID || tile === T.CRATE || tile === T.CONSOLE;
+export const doorAt = (level, x, y) => level.doors.find((d) => d.x === x && d.y === y);
+
+/** Schrittabstände von (x,y) über begehbare Kacheln; -1 = unerreichbar. */
+export function distances(level, x, y) {
+  const dist = new Int16Array(level.w * level.h).fill(-1);
+  const queue = [y * level.w + x];
+  dist[queue[0]] = 0;
+  for (let i = 0; i < queue.length; i++) {
+    const c = queue[i];
+    for (const n of [c - 1, c + 1, c - level.w, c + level.w]) {
+      if (dist[n] !== -1 || blocksMove(level.tiles[n] ?? T.VOID)) continue;
+      dist[n] = dist[c] + 1;
+      queue.push(n);
+    }
+  }
+  return dist;
+}
+
+function splitRooms(rng, plan) {
+  const rooms = [];
+  const cut = (x, y, w, h, depth) => {
+    const canX = w >= 11, canY = h >= 11;
+    const big = w > 13 || h > 11;
+    if ((!canX && !canY) || (!big && rng.chance(0.55))) { rooms.push({ x, y, w, h }); return; }
+    const alongX = canX && (!canY || w > h * 1.2 || (h <= w * 1.2 && rng.chance(0.5)));
+    const size = alongX ? w : h;
+    const gap = depth < 3 && size >= 15 && rng.chance(plan.corridor) ? 4 : 1; // Wand + 2 Gang + Wand
+    const first = rng.int(5, size - gap - 5);
+    if (alongX) {
+      cut(x, y, first, h, depth + 1);
+      if (gap === 4) rooms.push({ x: x + first + 1, y, w: 2, h, corridor: true });
+      cut(x + first + gap, y, w - first - gap, h, depth + 1);
+    } else {
+      cut(x, y, w, first, depth + 1);
+      if (gap === 4) rooms.push({ x, y: y + first + 1, w, h: 2, corridor: true });
+      cut(x, y + first + gap, w, h - first - gap, depth + 1);
+    }
+  };
+  cut(1, 1, plan.w - 2, plan.h - 2, 0);
+  return rooms;
+}
+
+function connected(count, edges, gone) {
+  const seen = new Set();
+  const start = [...Array(count).keys()].find((i) => !gone.has(i));
+  const stack = [start];
+  while (stack.length) {
+    const a = stack.pop();
+    if (seen.has(a)) continue;
+    seen.add(a);
+    for (const e of edges) {
+      if (e.a === a && !gone.has(e.b)) stack.push(e.b);
+      if (e.b === a && !gone.has(e.a)) stack.push(e.a);
+    }
+  }
+  return seen.size === count - gone.size;
+}
+
+function makeLevel(rng, id) {
+  const plan = PLANS[id];
+  const { w, h } = plan;
+  const level = { id, name: id, w, h, tiles: new Uint8Array(w * h).fill(T.WALL), doors: [], shafts: [], wells: [], consoles: [], cleared: false, warmth: 0 };
+  const at = (x, y) => y * w + x;
+  const rooms = splitRooms(rng, plan);
+  const owner = new Int16Array(w * h).fill(-1);
+  rooms.forEach((r, i) => { for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) owner[at(x, y)] = i; });
+
+  // Wandstellen, an denen sich zwei Räume gegenüberliegen
+  const edges = new Map();
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    if (owner[at(x, y)] !== -1) continue;
+    const l = owner[at(x - 1, y)], r = owner[at(x + 1, y)], u = owner[at(x, y - 1)], d = owner[at(x, y + 1)];
+    const vertical = l !== -1 && r !== -1 && u === -1 && d === -1;
+    const horizontal = u !== -1 && d !== -1 && l === -1 && r === -1;
+    if (!vertical && !horizontal) continue;
+    const [a, b] = vertical ? [l, r] : [u, d];
+    const key = `${a}-${b}`;
+    if (!edges.has(key)) edges.set(key, { a, b, spots: [] });
+    edges.get(key).spots.push({ x, y, vertical });
+  }
+  let links = [...edges.values()];
+
+  const gone = new Set();
+  for (const i of rng.shuffle([...rooms.keys()])) {
+    if (gone.size >= rooms.length * plan.drop || rooms[i].corridor) continue;
+    gone.add(i);
+    if (!connected(rooms.length, links, gone)) gone.delete(i);
+  }
+  links = rng.shuffle(links.filter((e) => !gone.has(e.a) && !gone.has(e.b)));
+  rooms.forEach((r, i) => {
+    if (gone.has(i)) return;
+    for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) level.tiles[at(x, y)] = r.corridor ? T.GRATE : T.FLOOR;
+  });
+
+  // Spannbaum plus einige Rundwege
+  const group = rooms.map((_, i) => i);
+  const find = (i) => { while (group[i] !== i) i = group[i]; return i; };
+  for (const e of links) {
+    const isNew = find(e.a) !== find(e.b);
+    if (!isNew && !rng.chance(0.45)) continue;
+    group[find(e.a)] = find(e.b);
+    const spot = rng.pick(e.spots);
+    const wide = !rooms[e.a].corridor && !rooms[e.b].corridor && e.spots.length >= 5 && rng.chance(plan.open);
+    if (wide) {
+      const s = rng.int(1, e.spots.length - 4);
+      for (const o of e.spots.slice(s, s + 3)) level.tiles[at(o.x, o.y)] = T.FLOOR;
+    } else {
+      level.tiles[at(spot.x, spot.y)] = T.DOOR;
+      level.doors.push({ ...spot, open: 0 });
+    }
+  }
+
+  // Wände ohne angrenzenden Boden verschwinden im Eis
+  const solid = level.tiles.slice();
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let near = false;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const nx = x + dx, ny = y + dy;
+      if (nx >= 0 && ny >= 0 && nx < w && ny < h && solid[at(nx, ny)] !== T.WALL) near = true;
+    }
+    if (!near) level.tiles[at(x, y)] = T.VOID;
+  }
+
+  // Einrichtung: freie Plätze, deren acht Nachbarn Boden sind
+  const free = [];
+  for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) {
+    let ok = true;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (level.tiles[at(x + dx, y + dy)] !== T.FLOOR) ok = false;
+    if (ok) free.push({ x, y });
+  }
+  const spots = rng.shuffle(free);
+  const used = [];
+  const take = (gap) => {
+    for (let g = gap; g >= 2; g--) {
+      const i = spots.findIndex((s) => used.every((u) => Math.hypot(u.x - s.x, u.y - s.y) >= g));
+      if (i >= 0) { const [s] = spots.splice(i, 1); used.push(s); return s; }
+    }
+    return null;
+  };
+  LINKS.forEach(([a, b]) => {
+    if (a !== id && b !== id) return;
+    const s = take(14);
+    level.tiles[at(s.x, s.y)] = T.SHAFT;
+    level.shafts.push({ ...s, link: a === id ? b : a });
+  });
+  if (id === 0) level.start = take(12);
+  for (let i = 0; i < 2 + (id > 3 ? 1 : 0); i++) {
+    const s = take(9);
+    if (s) { level.tiles[at(s.x, s.y)] = T.WELL; level.wells.push({ ...s, charge: 1 }); }
+  }
+
+  const ref = level.shafts[0];
+  const walkable = () => level.tiles.reduce((n, tile) => n + (blocksMove(tile) ? 0 : 1), 0);
+  const placeSolid = (s, tile) => {
+    const old = level.tiles[at(s.x, s.y)];
+    level.tiles[at(s.x, s.y)] = tile;
+    if (distances(level, ref.x, ref.y).filter((d) => d >= 0).length === walkable()) return true;
+    level.tiles[at(s.x, s.y)] = old;
+    return false;
+  };
+  const con = take(6);
+  if (con && placeSolid(con, T.CONSOLE)) level.consoles.push(con);
+  let crates = Math.round(w * h * plan.crates);
+  while (crates > 0 && spots.length) {
+    const s = spots.pop();
+    if (used.some((u) => Math.hypot(u.x - s.x, u.y - s.y) < 2)) continue;
+    if (placeSolid(s, T.CRATE)) crates--;
+  }
+
+  // Maschinen, mit Abstand zu allen Ankunftspunkten
+  const entries = [...level.shafts, ...(level.start ? [level.start] : [])];
+  const fields = entries.map((e) => distances(level, e.x, e.y));
+  const homes = rng.shuffle(free.filter((s) => level.tiles[at(s.x, s.y)] === T.FLOOR))
+    .sort((a, b) => Math.min(8, ...fields.map((f) => f[at(b.x, b.y)])) - Math.min(8, ...fields.map((f) => f[at(a.x, a.y)])));
+  level.crew = [];
+  for (const type of plan.crew) {
+    const i = Math.max(0, homes.findIndex((s) => level.crew.every((c) => Math.hypot(c.x - s.x, c.y - s.y) >= 3)));
+    const [s] = homes.splice(i, 1);
+    level.crew.push({ id: type, x: s.x, y: s.y });
+  }
+  return level;
+}
+
+export function makeStation(seed) {
+  const rng = makeRng(seed);
+  return PLANS.map((_, id) => makeLevel(makeRng(rng.int(1, 2 ** 31)), id));
+}

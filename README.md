@@ -1,0 +1,54 @@
+# Kaltlicht
+
+Ein Roboter-Actionspiel von oben, im Geist der 8-Bit-Zeit, für Browser und Android.
+*A top-down robot action game for browser and Android. Playable in English, German and Italian.*
+
+Kaltgrund ist ein Erdwärmekraftwerk tief im Gletscher. Seit dem Kälteeinbruch halten seine Maschinen alles
+Warme für einen Fehler. Du bist **Motte**, ein kleines Wartungslicht: schwach, aber fähig, auf stärkere Maschinen
+zu springen und ihren Körper im Taktikduell **Glutfeld** zu übernehmen. Befreie alle acht Sektionen, dann kehrt
+das warme Licht zurück. Jeder neue Lauf erzeugt eine neue Anlage, der Spielstand wird automatisch gesichert.
+
+## Steuerung
+
+| | Touch | Tastatur und Maus | Gamepad |
+|---|---|---|---|
+| Bewegen | links ziehen | WASD / Pfeile | linker Stick |
+| Schießen | Feuer (zielt selbst) | Leertaste, Maustaste zielt | A / rechter Stick |
+| Koppeln | Koppeln | E / rechte Maustaste | X |
+| Schacht, Konsole | gelber Knopf | F | B |
+| Pause | Pausenknopf | P / Esc | Start |
+
+## Starten
+
+Kein Build, keine Abhängigkeiten. Einen beliebigen Webserver im Ordner starten:
+
+```
+npm start        # http://localhost:8080
+npm test         # Tests, darunter ein Bot, der ganze Läufe spielt
+```
+
+Mit GitHub Pages (Settings → Pages → Branch `main`) läuft das Spiel direkt im Browser.
+
+## Eine Sprache hinzufügen
+
+1. `src/lang/en.js` kopieren, zum Beispiel nach `src/lang/fr.js`, und die Texte übersetzen. `{name}`, `{n}` usw. stehen lassen.
+2. In `src/lang/index.js` importieren und in `LANGUAGES` eintragen.
+
+Der Knopf im Menü erscheint von selbst, und `npm test` meldet fehlende Texte.
+
+## Android-APK bauen
+
+```
+ANDROID_HOME=/pfad/zum/sdk android/build.sh     # erzeugt dist/kaltlicht.apk
+```
+
+Benötigt werden JDK 17 und die SDK-Pakete `platforms;android-35` und `build-tools;35.0.0`. Für Updates muss
+immer derselbe Signaturschlüssel benutzt werden (`KEYSTORE`, `KEYSTORE_PASS`). Er gehört nicht ins Repository.
+
+## Aufbau
+
+`game.js` Spielregeln · `world.js` Anlagengenerator · `duel.js`, `duelview.js` Glutfeld · `art.js` Grafik ·
+`audio.js` Klang und Musik · `input.js` Eingabe · `main.js` Bildschirm und Menüs · `robots.js` Maschinenwerte ·
+`lang/` Texte · `android/` App-Hülle. Mehr in [docs/BAUPLAN.md](docs/BAUPLAN.md).
+
+Grafik, Musik, Karten und Texte sind eigens für dieses Spiel entstanden und werden vollständig im Code erzeugt.

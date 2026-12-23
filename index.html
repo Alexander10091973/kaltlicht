@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#071a22">
+<title>Kaltlicht</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="hud" hidden>
+  <div id="status">
+    <strong id="body"></strong>
+    <div class="bar health"><i id="hp"></i></div>
+    <div class="bar heat" id="heatbar"><i id="heat"></i></div>
+  </div>
+  <div id="tally"><strong id="section"></strong><span id="machines"></span><span id="score"></span></div>
+  <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+  <button id="use" hidden></button>
+  <button id="couple"></button>
+  <button id="fire"></button>
+</div>
+<div id="message" role="status"></div>
+<main id="menu"></main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+// Namen und Aufgaben stehen in src/lang/*.js.
+// Alle Maschinen der Anlage Kaltgrund. Einheiten: Kacheln und Sekunden.
+// tier 0 = Motte (Spielfigur), 1..8 = Maschinen, aufsteigend gefährlich.
+// weapon.kind: 'bolt' (gerader Schuss), 'arc' (Kurzstrecken-Blitz),
+//              'burst' (Dreierfächer), 'lance' (sehr schnell), 'ram' (nur Kontakt)
+export const ROBOTS = {
+  motte:    { tier: 0, speed: 5.2, hp: 30,  radius: 0.28, weapon: { kind: 'bolt',  dmg: 5,  rate: 2.6, speed: 11, range: 6 },  ram: 0,  sight: 8,  heat: 0,   score: 0 },
+  assel:    { tier: 1, speed: 2.6, hp: 22,  radius: 0.34, weapon: { kind: 'ram' },                                          ram: 5,  sight: 5,  heat: 75,  score: 50 },
+  grille:   { tier: 2, speed: 4.6, hp: 26,  radius: 0.30, weapon: { kind: 'bolt',  dmg: 6,  rate: 1.6, speed: 9,  range: 7 },  ram: 4,  sight: 7,  heat: 65,  score: 100 },
+  krabbe:   { tier: 3, speed: 2.4, hp: 70,  radius: 0.44, weapon: { kind: 'arc',   dmg: 14, rate: 1.1, speed: 0,  range: 2.2 }, ram: 9, sight: 6,  heat: 60,  score: 175 },
+  egel:     { tier: 4, speed: 3.4, hp: 55,  radius: 0.36, weapon: { kind: 'arc',   dmg: 11, rate: 2.0, speed: 0,  range: 2.8 }, ram: 7, sight: 6,  heat: 55,  score: 250 },
+  hornisse: { tier: 5, speed: 5.0, hp: 48,  radius: 0.34, weapon: { kind: 'burst', dmg: 7,  rate: 1.4, speed: 10, range: 7 },  ram: 6,  sight: 9,  heat: 48,  score: 350 },
+  dachs:    { tier: 6, speed: 3.0, hp: 120, radius: 0.46, weapon: { kind: 'bolt',  dmg: 20, rate: 1.2, speed: 9,  range: 8 },  ram: 16, sight: 7,  heat: 42,  score: 500 },
+  luchs:    { tier: 7, speed: 4.8, hp: 95,  radius: 0.40, weapon: { kind: 'lance', dmg: 24, rate: 1.1, speed: 20, range: 10 }, ram: 12, sight: 10, heat: 36,  score: 750 },
+  hirsch:   { tier: 8, speed: 3.8, hp: 190, radius: 0.50, weapon: { kind: 'burst', dmg: 16, rate: 1.7, speed: 12, range: 9 },  ram: 22, sight: 10, heat: 30,  score: 1200 },
+};
+export const ROBOT_IDS = Object.keys(ROBOTS);
