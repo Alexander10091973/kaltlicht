@@ -474,7 +474,7 @@ export function createAudio() {
   }
 
   function play(name, { pan = 0, gain = 1 } = {}) {
-    if (!ctx || muted || hidden() || !Object.hasOwn(SFX, name)) return;
+    if (!ctx || muted || hidden() || !Object.prototype.hasOwnProperty.call(SFX, name)) return;
     if (ctx.state !== 'running' && Date.now() - resumeAsked > 300) return;
     const level0 = Number.isFinite(gain) ? clamp(gain, 0, 1.5) : 1;
     if (level0 < 0.01) return;
@@ -499,7 +499,7 @@ export function createAudio() {
   }
 
   function music(mode) {
-    if (mode !== 'off' && !Object.hasOwn(SONGS, mode)) return;
+    if (mode !== 'off' && !Object.prototype.hasOwnProperty.call(SONGS, mode)) return;
     if (mode === wanted) return;
     wanted = mode;
     if (!ctx) return;

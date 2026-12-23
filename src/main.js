@@ -49,7 +49,8 @@ function button(label, action, main = false) {
 }
 function showMenu(veil, ...nodes) {
   $('menu').className = veil ? 'veil' : '';
-  $('menu').replaceChildren(...nodes);
+  $('menu').textContent = '';
+  $('menu').append(...nodes);
 }
 
 function settingsRow(redraw) {
