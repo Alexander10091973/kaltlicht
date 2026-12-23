@@ -1,24 +1,42 @@
-// Erzeugt die Anlage Kaltgrund: acht Sektionen aus Räumen, Gängen, Türen und Schächten.
+// Erzeugt die Anlage Kaltgrund: zwölf Sektionen aus Räumen, Gängen, Türen und Schächten.
 // Ohne DOM. Gleicher Seed ergibt gleiche Anlage.
 import { makeRng } from './rng.js';
 import { T } from './tiles.js';
+import { ITEMS } from './robots.js';
 
-export const LINKS = [[0, 1], [1, 2], [1, 3], [2, 4], [3, 4], [4, 5], [3, 6], [5, 7], [6, 7]];
+export const LINKS = [[0, 1], [1, 2], [1, 3], [2, 4], [3, 4], [4, 5], [3, 6], [5, 7], [6, 7], [7, 8], [7, 9], [8, 10], [9, 10], [10, 11]];
 
 // corridor: Neigung zu Gängen, open: breite Durchbrüche, drop: fehlende Räume, crates: Kistendichte
+// hazards: Reihen mit Entladungen, traps: Risse, boss + gate: Leitmaschine und der Körper, der ihre Kernkammer öffnet
 const PLANS = [
-  { w: 26, h: 20, corridor: 0.4, open: 0.3, drop: 0.1, crates: 0.03, crew: ['assel', 'assel', 'assel', 'grille', 'grille', 'grille'] },
-  { w: 30, h: 24, corridor: 0.3, open: 0.5, drop: 0.1, crates: 0.05, crew: ['assel', 'assel', 'grille', 'grille', 'krabbe', 'krabbe', 'grille', 'assel'] },
-  { w: 34, h: 24, corridor: 0.7, open: 0.1, drop: 0.2, crates: 0.03, crew: ['assel', 'grille', 'grille', 'krabbe', 'krabbe', 'egel', 'egel', 'krabbe'] },
-  { w: 32, h: 26, corridor: 0.4, open: 0.4, drop: 0.15, crates: 0.07, crew: ['assel', 'grille', 'krabbe', 'krabbe', 'egel', 'egel', 'egel', 'hornisse'] },
-  { w: 38, h: 26, corridor: 0.8, open: 0.1, drop: 0.2, crates: 0.05, crew: ['grille', 'krabbe', 'egel', 'egel', 'hornisse', 'hornisse', 'hornisse', 'dachs', 'egel'] },
-  { w: 40, h: 28, corridor: 0.3, open: 0.6, drop: 0.15, crates: 0.03, crew: ['krabbe', 'egel', 'hornisse', 'hornisse', 'dachs', 'dachs', 'dachs', 'hornisse', 'luchs'] },
-  { w: 38, h: 32, corridor: 0.5, open: 0.3, drop: 0.25, crates: 0.06, crew: ['egel', 'hornisse', 'dachs', 'dachs', 'dachs', 'luchs', 'luchs', 'dachs', 'hornisse'] },
-  { w: 42, h: 32, corridor: 0.5, open: 0.5, drop: 0.2, crates: 0.03, crew: ['hornisse', 'dachs', 'luchs', 'luchs', 'luchs', 'hirsch', 'hirsch', 'dachs', 'hornisse', 'luchs'] },
+  { w: 26, h: 20, corridor: 0.4, open: 0.3, drop: 0.1, crates: 0.03, hazards: 1, traps: 0,
+    crew: ['assel', 'assel', 'assel', 'grille', 'grille', 'grille'] },
+  { w: 30, h: 24, corridor: 0.3, open: 0.5, drop: 0.1, crates: 0.05, hazards: 2, traps: 0,
+    crew: ['assel', 'assel', 'grille', 'grille', 'krabbe', 'krabbe', 'grille', 'assel'] },
+  { w: 34, h: 24, corridor: 0.7, open: 0.1, drop: 0.2, crates: 0.03, hazards: 3, traps: 1, snail: true,
+    crew: ['assel', 'grille', 'grille', 'krabbe', 'krabbe', 'egel', 'egel', 'krabbe'] },
+  { w: 32, h: 26, corridor: 0.4, open: 0.4, drop: 0.15, crates: 0.06, hazards: 3, traps: 1, boss: 'igel', gate: 'krabbe',
+    crew: ['assel', 'grille', 'krabbe', 'krabbe', 'egel', 'egel', 'hornisse'] },
+  { w: 38, h: 26, corridor: 0.8, open: 0.1, drop: 0.2, crates: 0.05, hazards: 4, traps: 2,
+    crew: ['grille', 'krabbe', 'egel', 'egel', 'hornisse', 'hornisse', 'spinne', 'dachs'] },
+  { w: 40, h: 28, corridor: 0.3, open: 0.6, drop: 0.15, crates: 0.03, hazards: 4, traps: 1, snail: true,
+    crew: ['krabbe', 'egel', 'hornisse', 'hornisse', 'dachs', 'dachs', 'spinne', 'igel'] },
+  { w: 38, h: 32, corridor: 0.5, open: 0.3, drop: 0.25, crates: 0.06, hazards: 5, traps: 2,
+    crew: ['egel', 'hornisse', 'dachs', 'dachs', 'igel', 'luchs', 'spinne', 'gecko'] },
+  { w: 42, h: 30, corridor: 0.5, open: 0.4, drop: 0.2, crates: 0.03, hazards: 4, traps: 2, boss: 'hirsch', gate: 'luchs',
+    crew: ['hornisse', 'dachs', 'dachs', 'spinne', 'luchs', 'luchs', 'gecko', 'igel'] },
+  { w: 40, h: 32, corridor: 0.7, open: 0.2, drop: 0.2, crates: 0.08, hazards: 6, traps: 2, snail: true,
+    crew: ['dachs', 'igel', 'gecko', 'luchs', 'luchs', 'spinne', 'hirsch', 'wisent'] },
+  { w: 42, h: 34, corridor: 0.2, open: 0.7, drop: 0.3, crates: 0.04, hazards: 5, traps: 3,
+    crew: ['hornisse', 'gecko', 'gecko', 'luchs', 'spinne', 'hirsch', 'wisent', 'igel'] },
+  { w: 46, h: 30, corridor: 0.9, open: 0.1, drop: 0.2, crates: 0.03, hazards: 7, traps: 3, snail: true,
+    crew: ['luchs', 'gecko', 'gecko', 'hirsch', 'hirsch', 'wisent', 'spinne', 'igel'] },
+  { w: 46, h: 36, corridor: 0.5, open: 0.5, drop: 0.2, crates: 0.03, hazards: 6, traps: 2, boss: 'mammut', gate: 'hirsch',
+    crew: ['luchs', 'luchs', 'gecko', 'igel', 'hirsch', 'hirsch', 'wisent', 'wisent'] },
 ];
 
 export const tileAt = (level, x, y) => (x < 0 || y < 0 || x >= level.w || y >= level.h ? T.VOID : level.tiles[y * level.w + x]);
-export const blocksMove = (tile) => tile === T.WALL || tile === T.VOID || tile === T.CRATE || tile === T.CONSOLE;
+export const blocksMove = (tile) => tile === T.WALL || tile === T.VOID || tile === T.CRATE || tile === T.CONSOLE || tile === T.SERVICE || tile === T.GATE;
 export const doorAt = (level, x, y) => level.doors.find((d) => d.x === x && d.y === y);
 
 /** Schrittabstände von (x,y) über begehbare Kacheln; -1 = unerreichbar. */
@@ -80,7 +98,7 @@ function connected(count, edges, gone) {
 function makeLevel(rng, id) {
   const plan = PLANS[id];
   const { w, h } = plan;
-  const level = { id, name: id, w, h, tiles: new Uint8Array(w * h).fill(T.WALL), doors: [], shafts: [], wells: [], consoles: [], cleared: false, warmth: 0 };
+  const level = { id, name: id, w, h, tiles: new Uint8Array(w * h).fill(T.WALL), doors: [], shafts: [], wells: [], consoles: [], services: [], hazards: [], traps: [], loot: [], helpers: [], cleared: false, warmth: 0 };
   const at = (x, y) => y * w + x;
   const rooms = splitRooms(rng, plan);
   const owner = new Int16Array(w * h).fill(-1);
@@ -101,13 +119,26 @@ function makeLevel(rng, id) {
   }
   let links = [...edges.values()];
 
-  const gone = new Set();
+  // Kernkammer: ein kleiner Raum, ohne den alles andere verbunden bleibt
+  let vault = -1;
+  if (plan.boss) {
+    const bySize = [...rooms.keys()].filter((i) => !rooms[i].corridor).sort((a, b) => rooms[a].w * rooms[a].h - rooms[b].w * rooms[b].h);
+    vault = bySize.find((i) => connected(rooms.length, links, new Set([i]))) ?? -1;
+    if (vault < 0) return null;
+  }
+
+  const gone = new Set(vault < 0 ? [] : [vault]);
   for (const i of rng.shuffle([...rooms.keys()])) {
     if (gone.size >= rooms.length * plan.drop || rooms[i].corridor) continue;
     gone.add(i);
     if (!connected(rooms.length, links, gone)) gone.delete(i);
   }
-  links = rng.shuffle(links.filter((e) => !gone.has(e.a) && !gone.has(e.b)));
+  const vaultLinks = links.filter((e) => (e.a === vault && !gone.has(e.b)) || (e.b === vault && !gone.has(e.a)));
+  if (vault >= 0) {
+    if (!vaultLinks.length) return null;
+    gone.delete(vault);
+  }
+  links = rng.shuffle(links.filter((e) => !gone.has(e.a) && !gone.has(e.b) && e.a !== vault && e.b !== vault));
   rooms.forEach((r, i) => {
     if (gone.has(i)) return;
     for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) level.tiles[at(x, y)] = r.corridor ? T.GRATE : T.FLOOR;
@@ -131,6 +162,16 @@ function makeLevel(rng, id) {
     }
   }
 
+  if (vault >= 0) {
+    const spot = rng.pick(rng.pick(vaultLinks).spots);
+    level.tiles[at(spot.x, spot.y)] = T.GATE;
+    level.gate = { ...spot, body: plan.gate, open: false };
+    const r = rooms[vault], x = r.x + (r.w >> 1), y = r.y + (r.h >> 1);
+    level.tiles[at(x, y)] = T.CONSOLE;
+    level.core = { x, y, used: false };
+  }
+  const inVault = (x, y) => owner[at(x, y)] === vault && vault >= 0;
+
   // Wände ohne angrenzenden Boden verschwinden im Eis
   const solid = level.tiles.slice();
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -147,7 +188,7 @@ function makeLevel(rng, id) {
   for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) {
     let ok = true;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (level.tiles[at(x + dx, y + dy)] !== T.FLOOR) ok = false;
-    if (ok) free.push({ x, y });
+    if (ok && !inVault(x, y)) free.push({ x, y });
   }
   const spots = rng.shuffle(free);
   const used = [];
@@ -171,7 +212,7 @@ function makeLevel(rng, id) {
   }
 
   const ref = level.shafts[0];
-  const walkable = () => level.tiles.reduce((n, tile) => n + (blocksMove(tile) ? 0 : 1), 0);
+  const walkable = () => level.tiles.reduce((n, tile, i) => n + (blocksMove(tile) || (vault >= 0 && owner[i] === vault) ? 0 : 1), 0);
   const placeSolid = (s, tile) => {
     const old = level.tiles[at(s.x, s.y)];
     level.tiles[at(s.x, s.y)] = tile;
@@ -181,11 +222,53 @@ function makeLevel(rng, id) {
   };
   const con = take(6);
   if (con && placeSolid(con, T.CONSOLE)) level.consoles.push(con);
+  const service = take(6);
+  if (service && placeSolid(service, T.SERVICE)) level.services.push({ ...service, active: 0, busy: false, gift: null });
   let crates = Math.round(w * h * plan.crates);
   while (crates > 0 && spots.length) {
     const s = spots.pop();
     if (used.some((u) => Math.hypot(u.x - s.x, u.y - s.y) < 2)) continue;
     if (placeSolid(s, T.CRATE)) crates--;
+  }
+
+  // Entladungen: quer durch Gänge oder als Dreierreihe im Raum
+  const calm = [...level.shafts, ...level.wells, ...(level.start ? [level.start] : []), ...level.doors, ...(level.gate ? [level.gate] : [])];
+  const open = (x, y) => { const tile = tileAt(level, x, y); return (tile === T.FLOOR || tile === T.GRATE) && !inVault(x, y) && calm.every((c) => Math.hypot(c.x - x, c.y - y) >= 2); };
+  const rows = [];
+  rooms.forEach((r, i) => {
+    if (gone.has(i) || i === vault) return;
+    for (let n = 0; n < 6; n++) {
+      const x = rng.int(r.x, r.x + r.w - 1), y = rng.int(r.y, r.y + r.h - 1);
+      const upright = r.corridor ? r.h > r.w : rng.chance(0.5);
+      const row = r.corridor
+        ? (upright ? [{ x: r.x, y }, { x: r.x + 1, y }] : [{ x, y: r.y }, { x, y: r.y + 1 }])
+        : [-1, 0, 1].map((k) => (upright ? { x: x + k, y } : { x, y: y + k }));
+      if (row.every((c) => open(c.x, c.y))) rows.push(row);
+    }
+  });
+  const placed = [];
+  for (const row of rng.shuffle(rows)) {
+    if (placed.length >= plan.hazards) break;
+    if (placed.some((o) => Math.hypot(o[0].x - row[0].x, o[0].y - row[0].y) < 5)) continue;
+    placed.push(row);
+    const period = 2.8 + rng.next() * 1.4, phase = rng.next() * period;
+    for (const c of row) level.hazards.push({ ...c, period, phase });
+  }
+
+  const taken = () => [...calm, ...level.hazards, ...level.traps, ...level.loot];
+  const spare = () => spots.find((s) => level.tiles[at(s.x, s.y)] === T.FLOOR && taken().every((c) => Math.hypot(c.x - s.x, c.y - s.y) >= 2.5));
+  // Risse versetzen an eine weit entfernte Stelle derselben Sektion
+  for (let i = 0; i < plan.traps; i++) {
+    const s = spare();
+    if (!s) break;
+    const far = distances(level, s.x, s.y);
+    const goals = free.filter((f) => level.tiles[at(f.x, f.y)] === T.FLOOR && far[at(f.x, f.y)] >= 12 && open(f.x, f.y));
+    if (goals.length) level.traps.push({ x: s.x, y: s.y, to: rng.pick(goals) });
+    spots.splice(spots.indexOf(s), 1);
+  }
+  for (let i = 0; i < (id < 2 ? 1 : 2); i++) {
+    const s = spare();
+    if (s) level.loot.push({ id: rng.pick(ITEMS), x: s.x, y: s.y });
   }
 
   // Maschinen, mit Abstand zu allen Ankunftspunkten
@@ -194,15 +277,40 @@ function makeLevel(rng, id) {
   const homes = rng.shuffle(free.filter((s) => level.tiles[at(s.x, s.y)] === T.FLOOR))
     .sort((a, b) => Math.min(8, ...fields.map((f) => f[at(b.x, b.y)])) - Math.min(8, ...fields.map((f) => f[at(a.x, a.y)])));
   level.crew = [];
-  for (const type of plan.crew) {
+  for (const type of [...plan.crew, ...(plan.boss ? [plan.boss] : [])]) {
     const i = Math.max(0, homes.findIndex((s) => level.crew.every((c) => Math.hypot(c.x - s.x, c.y - s.y) >= 3)));
     const [s] = homes.splice(i, 1);
     level.crew.push({ id: type, x: s.x, y: s.y });
   }
+  if (plan.boss) level.crew[level.crew.length - 1].boss = true;
+  for (const type of ['biene', ...(plan.snail ? ['schnecke'] : [])]) {
+    const s = homes.pop();
+    level.helpers.push({ id: type, x: s.x, y: s.y });
+  }
   return level;
+}
+
+/** Zustand einer Entladung zur Spielzeit: ruhig, Vorwarnung, Entladung. */
+export const ZAP = 0.7, WARN = 0.8;
+export function hazardState(h, time, cleared) {
+  if (cleared) return { state: 'off', k: 0 };
+  const p = (time + h.phase) % h.period, idle = h.period - ZAP - WARN;
+  if (p < idle) return { state: 'idle', k: p / idle };
+  return p < idle + WARN ? { state: 'warn', k: (p - idle) / WARN } : { state: 'zap', k: (p - idle - WARN) / ZAP };
+}
+
+/** Öffnet die Kernkammer dauerhaft: Aus dem Siegel wird eine gewöhnliche Tür. */
+export function openGate(level) {
+  level.gate.open = true;
+  level.tiles[level.gate.y * level.w + level.gate.x] = T.DOOR;
+  level.doors.push({ x: level.gate.x, y: level.gate.y, vertical: level.gate.vertical, open: 0 });
 }
 
 export function makeStation(seed) {
   const rng = makeRng(seed);
-  return PLANS.map((_, id) => makeLevel(makeRng(rng.int(1, 2 ** 31)), id));
+  return PLANS.map((_, id) => {
+    let level = null;
+    while (!level) level = makeLevel(makeRng(rng.int(1, 2 ** 31)), id); // null: kein Platz für eine Kernkammer
+    return level;
+  });
 }

@@ -5,10 +5,10 @@ aus bestehenden Spielen übernehmen.
 
 **Welt:** Kaltgrund, ein Erdwärmekraftwerk tief im Gletscher. Ein Kälteeinbruch hat den Takt der
 Maschinen verstellt: Sie halten alles Warme für einen Fehler. Du bist *Motte*, ein kleines
-fliegendes Wartungslicht. Wer eine Sektion von allen Maschinen befreit, bringt ihr das warme Licht
+fliegendes Wartungslicht. Wer eine Sektion von allen feindlichen Maschinen befreit, bringt ihr das warme Licht
 zurück: kaltes Blau wird zu Bernstein.
 
-**Ablauf:** 8 Sektionen, verbunden durch Schächte. Motte ist schwach. Berührt sie im
+**Ablauf:** 12 Sektionen, verbunden durch Schächte. Motte ist schwach. Berührt sie im
 Koppelmodus eine Maschine, beginnt das Duell *Glutfeld*. Sieg: Motte steckt im neuen Körper.
 Fremde Körper kühlen aus (Attribut `heat` = Sekunden); Thermalquellen wärmen und heilen.
 
@@ -45,12 +45,12 @@ view = {x0,y0,x1,y1} sichtbare Kachelgrenzen; ctx ist so verschoben, dass Kachel
 ### src/world.js (ohne DOM)
 `level = {id, name, w, h, tiles: Uint8Array(w*h), doors:[{x,y,vertical,open:0..1}], shafts:[{x,y,link}],
 wells:[{x,y,charge:0..1}], consoles:[{x,y}], cleared:boolean, warmth:0..1}`
-Kacheln `T = {VOID:0, FLOOR:1, WALL:2, DOOR:3, SHAFT:4, WELL:5, CONSOLE:6, CRATE:7, GRATE:8}`; x,y = Kachelindex.
+Kacheln `T = {VOID:0, FLOOR:1, WALL:2, DOOR:3, SHAFT:4, WELL:5, CONSOLE:6, CRATE:7, GRATE:8, SERVICE:9, GATE:10}`; x,y = Kachelindex.
 `vertical:true` heißt: der Durchgang verläuft links-rechts, das Türblatt steht senkrecht.
 
 ### src/audio.js
 WebAudio, alles synthetisch, eigene Komposition. `createAudio() -> {unlock(), play(name, {pan=0, gain=1}={}),
-music(mode), setMuted(b), muted}`. mode: 'title'|'cold'|'warm'|'duel'|'off'.
+music(mode), setMusic(an), setSfx(an), musicOn, sfxOn}`. mode: 'title'|'cold'|'warm'|'duel'|'off'.
 Namen: shoot_bolt shoot_arc shoot_burst shoot_lance hit hurt explode door shaft well couple_on couple_fail
 duel_place duel_flip duel_win duel_lose duel_tick clear console cool_warning gameover victory ui
 Muss in Umgebungen ohne AudioContext still und fehlerfrei bleiben.

@@ -1,7 +1,9 @@
 // Klang für Kaltlicht: alles synthetisch über WebAudio, eigene Komposition.
 // Ohne AudioContext (z. B. in node) sind alle Aufrufe stille Leerläufe.
 
-const STORE_KEY = 'kaltlicht.muted';
+const MUSIC_KEY = 'kaltlicht.musicOff', SFX_KEY = 'kaltlicht.sfxOff';
+const OLD_KEY = 'kaltlicht.muted'; // bis 1.1 gab es nur einen Schalter
+const SFX_LEVEL = 0.65;
 const LOOKAHEAD = 0.25;   // Sekunden, die im Voraus geplant werden
 const TICK_MS = 70;
 const FADE = 1.1;
@@ -272,11 +274,11 @@ const VARIED = { shoot_bolt: 0.06, shoot_arc: 0.07, shoot_burst: 0.08, shoot_lan
 
 // ---------------------------------------------------------------- Ausgabe
 
-function readMuted() {
-  try { return globalThis.localStorage?.getItem(STORE_KEY) === '1'; } catch { return false; }
+function readOff(key) {
+  try { return (globalThis.localStorage?.getItem(key) ?? globalThis.localStorage?.getItem(OLD_KEY)) === '1'; } catch { return false; }
 }
-function writeMuted(b) {
-  try { globalThis.localStorage?.setItem(STORE_KEY, b ? '1' : '0'); } catch { /* privater Modus */ }
+function writeOff(key, b) {
+  try { globalThis.localStorage?.setItem(key, b ? '1' : '0'); } catch { /* privater Modus */ }
 }
 
 /** Pulswelle mit Tastverhältnis; obere Obertöne sanft gedämpft, damit nichts sägt. */
@@ -310,25 +312,24 @@ function buildGraph(ctx) {
   limiter.attack.value = 0.003; limiter.release.value = 0.16;
   const ceiling = ctx.createWaveShaper();
   ceiling.curve = ceilingCurve();
-  const mute = ctx.createGain();
-  limiter.connect(ceiling); ceiling.connect(mute); mute.connect(ctx.destination);
+  limiter.connect(ceiling); ceiling.connect(ctx.destination);
 
   const delay = ctx.createDelay(1), damp = ctx.createBiquadFilter(), feedback = ctx.createGain();
   delay.delayTime.value = 0.27; damp.type = 'lowpass'; damp.frequency.value = 1900; feedback.gain.value = 0.3;
   delay.connect(damp); damp.connect(feedback); feedback.connect(delay); damp.connect(limiter);
 
   const sfx = ctx.createGain();
-  sfx.gain.value = 0.65;
+  sfx.gain.value = SFX_LEVEL;
   sfx.connect(limiter);
   return {
-    limiter, delay, mute, sfx, noise: noiseBuffer(ctx),
+    limiter, delay, sfx, noise: noiseBuffer(ctx),
     waves: { p12: pulseWave(ctx, 0.125), p25: pulseWave(ctx, 0.25), p50: pulseWave(ctx, 0.5), soft: softWave(ctx) },
   };
 }
 
 export function createAudio() {
   const doc = globalThis.document;
-  let muted = readMuted();
+  let musicOff = readOff(MUSIC_KEY), sfxOff = readOff(SFX_KEY);
   let ctx = null, g = null;
   let wanted = 'off';
   let player = null;      // {mode, song, out, step, next, voices}
@@ -407,7 +408,7 @@ export function createAudio() {
 
   // ------------------------------------------------------------ Musik
   function startPlayer() {
-    if (!ctx || muted || wanted === 'off' || player) return;
+    if (!ctx || musicOff || wanted === 'off' || player) return;
     const song = SONGS[wanted], now = ctx.currentTime;
     const out = ctx.createGain(), send = ctx.createGain();
     out.gain.setValueAtTime(0, now);
@@ -490,7 +491,6 @@ export function createAudio() {
         return;
       }
       ctx = fresh;
-      g.mute.gain.value = muted ? 0 : 1;
       doc?.addEventListener?.('visibilitychange', onVisibility);
       resume();
       startPlayer();
@@ -498,7 +498,7 @@ export function createAudio() {
   }
 
   function play(name, { pan = 0, gain = 1 } = {}) {
-    if (!ctx || muted || hidden() || !Object.prototype.hasOwnProperty.call(SFX, name)) return;
+    if (!ctx || sfxOff || hidden() || !Object.prototype.hasOwnProperty.call(SFX, name)) return;
     if (ctx.state !== 'running' && Date.now() - resumeAsked > 300) return;
     const level0 = Number.isFinite(gain) ? clamp(gain, 0, 1.5) : 1;
     if (level0 < 0.01) return;
@@ -531,15 +531,24 @@ export function createAudio() {
     startPlayer();
   }
 
-  function setMuted(b) {
-    b = Boolean(b);
-    if (b === muted) return;
-    muted = b;
-    writeMuted(b);
+  function setMusic(on) {
+    if (on !== musicOff) return;
+    musicOff = !on;
+    writeOff(MUSIC_KEY, musicOff);
     if (!ctx) return;
-    g.mute.gain.setTargetAtTime(b ? 0 : 1, ctx.currentTime, 0.02);
-    if (b) stopPlayer(0.12); else startPlayer();
+    if (musicOff) stopPlayer(0.12); else startPlayer();
   }
 
-  return { unlock, play, music, setMuted, get muted() { return muted; } };
+  function setSfx(on) {
+    if (on !== sfxOff) return;
+    sfxOff = !on;
+    writeOff(SFX_KEY, sfxOff);
+    if (ctx) g.sfx.gain.setTargetAtTime(on ? SFX_LEVEL : 0, ctx.currentTime, 0.02);
+  }
+
+  return {
+    unlock, play, music, setMusic, setSfx,
+    get musicOn() { return !musicOff; },
+    get sfxOn() { return !sfxOff; },
+  };
 }

@@ -1,13 +1,14 @@
 // Bildschirm, Menüs und Hauptschleife. Die Spielregeln stehen in game.js.
-import { Game } from './game.js';
+import { Game, SAVE_VERSION, REVEAL_TIME, maxHp } from './game.js';
 import { Input } from './input.js';
-import { ROBOTS, ROBOT_IDS } from './robots.js';
-import { LINKS } from './world.js';
+import { ROBOTS, ROBOT_IDS, HELPERS, HELPER_IDS, ITEMS } from './robots.js';
+import { LINKS, hazardState } from './world.js';
+import { T } from './tiles.js';
 import { makeRng } from './rng.js';
 import { createDuel } from './duel.js';
 import { DuelView } from './duelview.js';
 import { createAudio } from './audio.js';
-import { drawRobot, buildFloor, drawTileFx, drawShot, drawTitleScene } from './art.js';
+import { drawRobot, buildFloor, drawTileFx, drawShot, drawTitleScene, drawHazard, drawItem, drawShield, drawDecoy } from './art.js';
 import { diamonds, compare, ratings, values } from './strength.js';
 import { t, initLanguage, setLanguage, getLanguage, languages } from './i18n.js';
 
@@ -15,6 +16,8 @@ const $ = (id) => document.getElementById(id);
 const canvas = $('stage'), ctx = canvas.getContext('2d', { alpha: false });
 const audio = createAudio();
 const input = new Input(canvas, { fire: $('fire'), couple: $('couple'), use: $('use'), pause: $('pause') });
+const itemButtons = [...$('items').children];
+input.bindItems(itemButtons);
 const STEP = 1 / 60;
 const SAVE = 'kaltlicht.save', BEST = 'kaltlicht.best';
 const store = {
@@ -64,35 +67,54 @@ function settingsRow(redraw) {
   }
   return row;
 }
-const soundButton = (redraw) => button(`${t('menu.sound')}: ${t(audio.muted ? 'menu.off' : 'menu.on')}`, () => { audio.setMuted(!audio.muted); redraw(); });
+function soundRow(redraw) {
+  const row = el('div', { className: 'row' });
+  for (const [key, on, set] of [['music', audio.musicOn, audio.setMusic], ['sfx', audio.sfxOn, audio.setSfx]]) {
+    const b = button(`${t(`menu.${key}`)}: ${t(on ? 'menu.on' : 'menu.off')}`, () => { set(!on); redraw(); });
+    b.setAttribute('aria-pressed', on);
+    row.append(b);
+  }
+  return row;
+}
+/** Taste M: alles aus, oder alles wieder an. */
+function toggleAudio() {
+  const on = !(audio.musicOn || audio.sfxOn);
+  audio.setMusic(on); audio.setSfx(on);
+}
+
+function infoRow(back) {
+  const row = el('div', { className: 'row' });
+  row.append(button(t('menu.help'), () => showHelp(back)), button(t('guide.title'), () => showGuide(back)));
+  return row;
+}
 
 function showTitle(confirm = false) {
   mode = 'title'; game = null; duelView = null;
   $('hud').hidden = true;
   audio.music('title');
-  const save = store.get(SAVE), best = store.get(BEST);
+  const save = store.get(SAVE)?.version === SAVE_VERSION ? store.get(SAVE) : null, best = store.get(BEST);
   const sheet = el('div', { className: 'sheet' }, el('h1', { textContent: 'Kaltlicht' }), el('p', { className: 'tag', textContent: t('menu.tagline') }));
   if (save) sheet.append(button(t('menu.resume'), () => start(save), true));
   sheet.append(button(t('menu.start'), () => (save && !confirm ? showTitle(true) : start(null)), !save));
   if (confirm) sheet.append(el('p', { className: 'note', textContent: t('menu.overwrite') }));
-  sheet.append(button(t('menu.help'), () => showHelp(showTitle)), button(t('guide.title'), () => showGuide(showTitle)), soundButton(showTitle), settingsRow(showTitle));
+  sheet.append(infoRow(showTitle), soundRow(showTitle), settingsRow(showTitle));
   if (best) sheet.append(el('p', { className: 'note', textContent: t('menu.best', { score: best }) }));
   showMenu(false, sheet);
 }
 
 function showHelp(back) {
   const sheet = el('div', { className: 'sheet wide' }, el('h2', { textContent: t('menu.help') }));
-  for (const key of ['story', 'goal', 'couple', 'heat', 'duel', 'strength', 'touch', 'keys']) sheet.append(el('p', { textContent: t(`help.${key}`) }));
+  for (const key of ['story', 'goal', 'couple', 'heat', 'duel', 'items', 'service', 'hazards', 'boss', 'sparks', 'strength', 'touch', 'keys']) sheet.append(el('p', { textContent: t(`help.${key}`) }));
   sheet.append(button(t('menu.back'), () => back(), true));
   showMenu(true, sheet);
   $('menu').scrollTop = 0;
 }
 
 const COMPARE = { weaker: '#7fdc9a', similar: '#ffd34a', stronger: '#ff6a4a' };
-/** Vier Rauten nebeneinander, mittig um x; halbe Füllung = halbe Raute. */
+/** Fünf Rauten nebeneinander, mittig um x; halbe Füllung = halbe Raute. */
 function drawDiamonds(g, id, x, y, r, color) {
   diamonds(id).forEach((fill, i) => {
-    const cx = x + (i - 1.5) * r * 2.3;
+    const cx = x + (i - 2) * r * 2.2;
     const path = (right) => { g.beginPath(); g.moveTo(cx, y - r); if (right) g.lineTo(cx + r, y); g.lineTo(cx, y + r); g.lineTo(cx - r, y); g.closePath(); };
     path(true);
     g.fillStyle = '#041015'; g.fill();
@@ -123,19 +145,29 @@ function showGuide(back) {
     }
     list.append(el('li', { className: id === own && game ? 'own' : '' }, pic, facts));
   }
+  const small = (name, text, draw) => {
+    const pic = el('canvas', { width: 120, height: 120 }), g = pic.getContext('2d');
+    g.scale(2, 2);
+    draw(g);
+    list.append(el('li', { className: 'small' }, pic, el('div', {}, el('strong', { textContent: name }), el('div', { className: 'note', textContent: text }))));
+  };
+  list.append(el('h3', { textContent: t('guide.helpers') }));
+  for (const id of HELPER_IDS) small(robotName(id), t(`robots.${id}.1`), (g) => drawRobot(g, id, 30, 30, 40, { angle: -Math.PI / 2, t: 0.4 }));
+  list.append(el('h3', { textContent: t('guide.items') }));
+  for (const id of ITEMS) small(t(`items.${id}.0`), t(`items.${id}.1`), (g) => drawItem(g, id, 30, 30, 44, 0.4));
   sheet.append(list, button(t('menu.back'), () => back(), true));
   showMenu(true, sheet);
   $('menu').scrollTop = 0;
 }
 
-const NODES = [[48, 60], [136, 60], [224, 28], [136, 160], [224, 112], [312, 78], [224, 200], [312, 180]];
+const NODES = [[42, 24], [134, 24], [226, 24], [134, 88], [226, 88], [318, 88], [134, 152], [226, 152], [318, 152], [226, 216], [318, 216], [318, 280]];
 function stationMap() {
   const link = LINKS.map(([a, b]) => `<line class="link" x1="${NODES[a][0]}" y1="${NODES[a][1]}" x2="${NODES[b][0]}" y2="${NODES[b][1]}"/>`).join('');
   const nodes = game.levels.map((l, i) => {
     const [x, y] = NODES[i];
     return `<g class="${l.cleared ? 'warm' : ''} ${i === game.levelId ? 'here' : ''} ${l.visited ? '' : 'dark'}"><circle cx="${x}" cy="${y}" r="17"/><text class="count" x="${x}" y="${y + 6}">${l.cleared ? '✓' : l.visited ? l.robots.length : '?'}</text><text x="${x}" y="${y + 33}">${sectionName(i)}</text></g>`;
   }).join('');
-  return `<svg id="map" viewBox="0 0 360 244">${link}${nodes}</svg>`;
+  return `<svg id="map" viewBox="0 0 360 318">${link}${nodes}</svg>`;
 }
 
 function showPause() {
@@ -144,7 +176,7 @@ function showPause() {
   save();
   const sheet = el('div', { className: 'sheet' }, el('h2', { textContent: t('menu.pause') }));
   sheet.insertAdjacentHTML('beforeend', stationMap());
-  sheet.append(button(t('menu.resume'), resume, true), button(t('menu.help'), () => showHelp(showPause)), button(t('guide.title'), () => showGuide(showPause)), soundButton(showPause), settingsRow(showPause), button(t('menu.quit'), showTitle));
+  sheet.append(button(t('menu.resume'), resume, true), infoRow(showPause), soundRow(showPause), settingsRow(showPause), button(t('menu.quit'), showTitle));
   showMenu(true, sheet);
 }
 function resume() {
@@ -214,7 +246,7 @@ function handle(e) {
   const pan = e.x === undefined ? 0 : Math.max(-1, Math.min(1, (e.x - cam.x) / 8));
   const play = (name, gain = 1) => audio.play(name, { pan, gain });
   switch (e.type) {
-    case 'shoot': play(`shoot_${e.kind}`, 0.8); break;
+    case 'shoot': play({ web: 'shoot_burst', ring: 'shoot_burst', charge: 'shoot_lance', slam: 'explode' }[e.kind] ?? `shoot_${e.kind}`, 0.8); if (e.kind === 'slam') shake = Math.max(shake, 0.25); break;
     case 'spark': burst(e.x, e.y, 4, e.warm ? EMBER : ICE, 2); break;
     case 'hit': play('hit'); burst(e.x, e.y, 6, ICE, 3); break;
     case 'hurt': play('hurt'); shake = Math.max(shake, 0.25); burst(e.x, e.y, 6, EMBER, 3); break;
@@ -228,9 +260,23 @@ function handle(e) {
     case 'lostHost': say(t('msg.lostHost')); break;
     case 'cooling': play('cool_warning'); say(t('msg.cooling')); break;
     case 'frozen': play('explode', 0.6); burst(e.x, e.y, 30, ICE, 4); say(t('msg.frozen'), 3); break;
+    case 'zap': play('shoot_arc', 0.35); break;
+    case 'wind': play('duel_tick'); break;
+    case 'rift': play('shaft'); burst(e.x, e.y, 24, ICE, 5); break;
+    case 'riftExit': cam.x = e.x; cam.y = e.y; fade = 0.8; burst(e.x, e.y, 24, ICE, 5); say(t('msg.rift')); break;
+    case 'gateShut': play('couple_fail', 0.7); say(t('msg.gateShut', { name: robotName(e.body) })); break;
+    case 'gateOpen': play('console'); say(t('msg.gateOpen')); break;
+    case 'sealed': play('couple_fail'); say(t('msg.sealed')); break;
+    case 'coreUsed': play('duel_win'); shake = 0.4; say(t('msg.coreUsed'), 3, true); break;
+    case 'item': play('console'); say(t('msg.item', { name: t(`items.${e.id}.0`) }), 1.6); break;
+    case 'useItem': play(e.id === 'impuls' ? 'duel_flip' : 'well'); burst(e.x, e.y, 20, e.id === 'impuls' ? ICE : EMBER, 5); say(t('msg.useItem', { name: t(`items.${e.id}.0`) }), 1.4); break;
+    case 'serviceReady': play('console', 0.7); say(t('msg.serviceReady'), 2.6); break;
+    case 'gift': play('duel_win'); burst(e.x, e.y, 20, EMBER, 4); say(t('msg.gift', { gift: t(`gifts.${e.gift}`) }), 2.4, true); break;
+    case 'shieldHit': play('hit', 0.8); burst(e.x, e.y, 5, ICE, 3); break;
+    case 'rekindle': play('couple_on'); cam.x = e.x; cam.y = e.y; fade = 1; burst(e.x, e.y, 30, EMBER, 4); say(t('msg.rekindle', { n: game.player.sparks }), 3, true); break;
     case 'console': play('console'); say(t('msg.map')); break;
     case 'travel': play('shaft'); enterLevel(); save(); break;
-    case 'cleared': play('clear'); audio.music('warm'); say(t('msg.cleared', { name: sectionName(e.level) }), 3.5, true); hintLater(); save(); break;
+    case 'cleared': play('clear'); audio.music('warm'); say(t(e.spark ? 'msg.spark' : 'msg.cleared', { name: sectionName(e.level) }), 3.5, true); hintLater(); save(); break;
     case 'over': play('gameover'); finish(); break;
     case 'won': play('victory'); finish(); break;
   }
@@ -240,7 +286,7 @@ function hintLater() { if (game.levels.filter((l) => l.cleared).length === 1) hi
 function finish() { audio.music('off'); store.set(SAVE, null); endTimer = 2.2; }
 
 function openDuel(enemy) {
-  const state = createDuel({ playerTier: ROBOTS[game.player.id].tier, enemyTier: ROBOTS[enemy.id].tier, rng: makeRng((Math.random() * 2 ** 31) | 0) });
+  const state = createDuel({ playerTier: ROBOTS[game.player.id].tier + (game.player.crystal ? 4 : 0), enemyTier: ROBOTS[enemy.id].tier, rng: makeRng((Math.random() * 2 ** 31) | 0) });
   duelView = new DuelView({
     state, playerId: game.player.id, enemyId: enemy.id, drawRobot, audio,
     onDone(winner) {
@@ -270,6 +316,52 @@ window.kaltlichtBack = () => {
 };
 
 // --- Zeichnen --------------------------------------------------------------
+/** Riss im Eis: dunkler Spalt mit wanderndem Schimmer, aus der Ferne leicht zu übersehen. */
+function drawRift(o) {
+  const x = (o.x + 0.5) * tile, y = (o.y + 0.5) * tile, r = tile * 0.4, near = Math.hypot(o.x + 0.5 - game.player.x, o.y + 0.5 - game.player.y);
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(o.x * 1.7 + o.y);
+  ctx.globalAlpha = Math.max(0.35, Math.min(1, 1.5 - near / 5));
+  ctx.beginPath();
+  for (const s of [1, -1]) for (let i = -4; i <= 4; i++) {
+    const k = (i / 4) * s;
+    ctx.lineTo(k * r, s * (1 - k * k) * r * 0.42 + ((i & 1) ? r * 0.09 : 0));
+  }
+  ctx.closePath();
+  ctx.fillStyle = '#1b0f3d'; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = '#b79bff'; ctx.stroke();
+  ctx.fillStyle = '#e6dcff';
+  for (let i = 0; i < 3; i++) { const a = clock * 1.5 + i * 2.1, q = (clock * 0.4 + i / 3) % 1; ctx.fillRect(Math.cos(a) * r * (1 - q), Math.sin(a) * r * (1 - q) * 0.6, 2.5, 2.5); }
+  ctx.restore();
+}
+
+/** Siegel der Kernkammer mit Bild des passenden Körpers. */
+function drawGate(g) {
+  const x = (g.x + 0.5) * tile, y = (g.y + 0.5) * tile, r = tile * 0.44;
+  ctx.fillStyle = '#1b0f3d'; ctx.strokeStyle = '#b79bff'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
+  drawRobot(ctx, g.body, x, y, r * 1.45, { angle: -Math.PI / 2, t: 0.4 });
+}
+
+function drawCore(c) {
+  const x = (c.x + 0.5) * tile, y = (c.y + 0.5) * tile, r = tile * (0.62 + 0.06 * Math.sin(clock * 3));
+  ctx.lineWidth = 3; ctx.strokeStyle = c.used ? '#b79bff44' : '#b79bff';
+  for (let i = 0; i < 3; i++) { const a = clock * 0.8 + i * 2.1; ctx.beginPath(); ctx.arc(x, y, r, a, a + 1.3); ctx.stroke(); }
+}
+
+/** Zielmarke, während eine Maschine zu Sturmlauf oder Druckwelle ausholt. */
+function drawWindup(r) {
+  const w = ROBOTS[r.id].weapon;
+  ctx.save();
+  ctx.translate(r.x * tile, r.y * tile);
+  ctx.fillStyle = '#ff6a4a33'; ctx.strokeStyle = '#ff6a4a'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  if (w.kind === 'slam') ctx.arc(0, 0, w.range * tile, 0, 7);
+  else { ctx.rotate(r.windDir); ctx.rect(0, -0.5 * tile, w.speed * 0.42 * tile, tile); }
+  ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
 const glow = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d'), r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
@@ -280,7 +372,8 @@ const glow = (() => {
 
 function prepareLevel() {
   const l = game.level;
-  floor = buildFloor(l, Math.min(64, Math.round(tile * dpr)));
+  // Das Siegel ist im Bodenbild eine Tür, damit es sich später öffnen kann.
+  floor = buildFloor({ ...l, tiles: l.tiles.map((k) => (k === T.GATE ? T.DOOR : k)) }, Math.min(64, Math.round(tile * dpr)));
   fog = document.createElement('canvas'); fog.width = l.w; fog.height = l.h;
   fog.ctx = fog.getContext('2d');
   fog.data = fog.ctx.createImageData(l.w, l.h);
@@ -309,13 +402,14 @@ function drawMini() {
   for (let y = 0; y < l.h; y++) for (let x = 0; x < l.w; x++) {
     const i = y * l.w + x, k = l.tiles[i];
     if (!l.explored[i] || k === 0) continue;
-    ctx.fillStyle = k === 4 ? '#e8f4f2' : k === 5 ? '#ff7a2e' : k === 2 ? (l.cleared ? '#a4672a' : '#3f7b8c') : '#0c2832';
+    ctx.fillStyle = k === 4 ? '#e8f4f2' : k === 5 ? '#ff7a2e' : k === T.GATE ? '#b79bff' : k === T.SERVICE ? '#7fdc9a' : k === 2 ? (l.cleared ? '#a4672a' : '#3f7b8c') : '#0c2832';
     ctx.fillRect(x * s, y * s, s, s);
   }
   ctx.globalAlpha = 1;
   ctx.fillStyle = '#ffb24a';
   ctx.fillRect(game.player.x * s - 2.5, game.player.y * s - 2.5, 5, 5);
-  if (l.mapped) { ctx.fillStyle = '#8fd8ee'; for (const r of l.robots) ctx.fillRect(r.x * s - 1.5, r.y * s - 1.5, 3, 3); }
+  if (l.mapped || game.player.reveal > 0) { ctx.fillStyle = '#8fd8ee'; for (const r of l.robots) ctx.fillRect(r.x * s - 2, r.y * s - 2, 4, 4); }
+  if (game.player.reveal > 0) { ctx.fillStyle = '#7fdc9a'; ctx.fillRect(0, l.h * s + 5, (l.w * s * game.player.reveal) / REVEAL_TIME, 3); }
   ctx.restore();
 }
 
@@ -336,18 +430,33 @@ function drawPlay(dt) {
   if (l.warmth < 1) ctx.drawImage(floor.cold, 0, 0, l.w * tile, l.h * tile);
   if (l.warmth > 0) { ctx.globalAlpha = l.warmth; ctx.drawImage(floor.warm, 0, 0, l.w * tile, l.h * tile); ctx.globalAlpha = 1; }
   drawTileFx(ctx, l, view, clock);
+  const inView = (o) => o.x >= view.x0 - 1 && o.x <= view.x1 && o.y >= view.y0 - 1 && o.y <= view.y1;
+  for (const h of l.hazards) if (inView(h)) { const { state, k: q } = hazardState(h, game.time, l.cleared); drawHazard(ctx, { x: h.x, y: h.y, state, k: q }, tile, clock); }
+  if (!l.cleared) for (const o of l.traps) if (inView(o)) drawRift(o);
+  if (l.gate && !l.gate.open) drawGate(l.gate);
+  if (l.core) drawCore(l.core);
+  for (const o of l.loot) if (inView(o)) drawItem(ctx, o.id, (o.x + 0.5) * tile, (o.y + 0.5) * tile, tile * 0.7, clock);
+  if (l.decoy) drawDecoy(ctx, l.decoy.x * tile, l.decoy.y * tile, tile * 0.8, clock);
 
   const glowSize = tile * 9;
   ctx.globalCompositeOperation = 'lighter';
   ctx.drawImage(glow, p.x * tile - glowSize / 2, p.y * tile - glowSize / 2, glowSize, glowSize);
   ctx.globalCompositeOperation = 'source-over';
 
+  for (const h of l.helpers) {
+    if (game.canSee(h)) drawRobot(ctx, h.id, h.x * tile, h.y * tile, HELPERS[h.id].radius * 2.3 * tile, { angle: h.angle, t: clock, moving: Math.hypot(h.vx, h.vy) > 0.2 });
+  }
   for (const r of l.robots) {
     if (!game.canSee(r)) continue;
-    const size = ROBOTS[r.id].radius * 2.3 * tile;
+    const size = ROBOTS[r.id].radius * 2.3 * tile * (r.boss ? 1.3 : 1), hiding = game.cloaked(r);
+    if (r.wind > 0) drawWindup(r);
+    if (hiding) ctx.globalAlpha = 0.13;
     drawRobot(ctx, r.id, r.x * tile, r.y * tile, size, { angle: r.angle, t: clock + r.think, moving: Math.hypot(r.vx, r.vy) > 0.3, hurt: r.hurt * 5, possessed: false, frozen: r.stun > 0 });
+    ctx.globalAlpha = 1;
+    if (hiding) continue;
+    if (game.sealed(r)) drawShield(ctx, r.x * tile, r.y * tile, size, 1, clock);
     drawDiamonds(ctx, r.id, r.x * tile, r.y * tile + size * 0.72, 5, COMPARE[compare(r.id, p.id)]);
-    const full = ROBOTS[r.id].hp;
+    const full = maxHp(r);
     if (r.hp < full) {
       ctx.fillStyle = '#04101588'; ctx.fillRect(r.x * tile - 14, r.y * tile - size * 0.72, 28, 4);
       ctx.fillStyle = '#8fd8ee'; ctx.fillRect(r.x * tile - 14, r.y * tile - size * 0.72, (28 * r.hp) / full, 4);
@@ -359,6 +468,7 @@ function drawPlay(dt) {
   }
   if (game.over !== 'lost' && (p.safe === 0 || Math.floor(clock * 12) % 3)) {
     drawRobot(ctx, p.id, p.x * tile, p.y * tile, ROBOTS[p.id].radius * 2.3 * tile, { angle: p.angle, t: clock, moving: Math.hypot(p.vx, p.vy) > 0.3, hurt: p.hurt * 4, possessed: true, frozen: false });
+    if (p.shield > 0) drawShield(ctx, p.x * tile, p.y * tile, ROBOTS[p.id].radius * 2.3 * tile, Math.min(1, p.shield / 40), clock);
   }
   for (const s of game.shots) drawShot(ctx, s, tile, clock);
   for (const q of particles) {
@@ -370,6 +480,16 @@ function drawPlay(dt) {
   ctx.globalAlpha = 1;
   particles = particles.filter((q) => q.life > 0);
   drawFog(dt);
+  // Ortung: Umrisse aller Maschinen, auch hinter Wänden und getarnt
+  if (p.reveal > 0) for (const r of l.robots) {
+    if (game.canSee(r) && !game.cloaked(r)) continue;
+    const size = ROBOTS[r.id].radius * 2.3 * tile * (r.boss ? 1.3 : 1);
+    ctx.globalAlpha = 0.6;
+    drawRobot(ctx, r.id, r.x * tile, r.y * tile, size, { angle: r.angle, t: clock });
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = 2; ctx.strokeStyle = COMPARE[compare(r.id, p.id)];
+    ctx.beginPath(); ctx.arc(r.x * tile, r.y * tile, size * 0.7, 0, 7); ctx.stroke();
+  }
   ctx.restore();
   drawMini();
 
@@ -390,6 +510,17 @@ function updateHud() {
   setText('section', sectionName(game.levelId));
   setText('machines', t('hud.machines', { n: game.level.robots.length }));
   setText('score', String(game.score));
+  setText('sparks', '✦'.repeat(p.sparks));
+  itemButtons.forEach((b, i) => {
+    const id = p.items[i];
+    b.hidden = !id;
+    if (!id || b.dataset.item === id + getLanguage()) return;
+    b.dataset.item = id + getLanguage();
+    b.setAttribute('aria-label', t(`items.${id}.0`));
+    const c = b.firstChild, g = c.getContext('2d');
+    c.width = c.height = 100;
+    drawItem(g, id, 50, 50, 78, 0.4);
+  });
   $('hp').style.transform = `scaleX(${Math.max(0, p.hp / spec.hp)})`;
   $('hp').parentNode.classList.toggle('low', p.hp < spec.hp * 0.3);
   $('heatbar').hidden = !host;
@@ -401,13 +532,16 @@ function updateHud() {
   const foe = game.nearest(7, false);
   $('foe').hidden = !foe;
   if (foe) {
-    setText('foename', `${robotName(foe.id)} · ${t('guide.strength', { n: ROBOTS[foe.id].tier })}`);
-    setText('foestats', `${t('guide.hp')} ${Math.ceil(foe.hp)} · ${t('guide.power')} ${Math.round(values(foe.id).power)}`);
+    setText('foename', `${foe.boss ? `${t('hud.boss')} ` : ''}${robotName(foe.id)} · ${t('guide.strength', { n: ROBOTS[foe.id].tier })}`);
+    setText('foestats', `${game.sealed(foe) ? `${t('hud.sealed')} · ` : ''}${t('guide.hp')} ${Math.ceil(foe.hp)} · ${t('guide.power')} ${Math.round(values(foe.id).power)}`);
     $('foe').style.borderColor = COMPARE[compare(foe.id, p.id)];
   }
   const c = game.context;
   $('use').hidden = !c;
-  if (c) setText('use', c.kind === 'shaft' ? t('hud.shaftTo', { name: sectionName(c.shaft.link) }) : t('hud.console'));
+  if (c) setText('use', {
+    shaft: () => t('hud.shaftTo', { name: sectionName(c.shaft.link) }), console: () => t('hud.console'),
+    core: () => t('hud.core'), service: () => t('hud.service', { gift: t(`gifts.${c.service.gift}`) }),
+  }[c.kind]());
 }
 
 // --- Hauptschleife ---------------------------------------------------------
@@ -423,13 +557,13 @@ function frame(now) {
   if (mode === 'play') {
     const ox = W / 2 - cam.x * tile, oy = H / 2 - cam.y * tile;
     let command = input.read({ x: game.player.x * tile + ox, y: game.player.y * tile + oy });
-    if (command.mute) audio.setMuted(!audio.muted);
+    if (command.mute) toggleAudio();
     if (command.pause && !game.over) { showPause(); return; }
     acc += dt;
     while (acc >= STEP && mode === 'play') {
       acc -= STEP;
       game.update(STEP, command);
-      command = { ...command, couple: false, use: false };
+      command = { ...command, couple: false, use: false, item: null };
       for (const e of game.events.splice(0)) handle(e);
     }
     for (const e of game.events.splice(0)) handle(e);

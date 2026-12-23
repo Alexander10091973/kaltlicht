@@ -9,7 +9,7 @@ import { makeRng } from '../src/rng.js';
 const IDLE = { mx: 0, my: 0, fire: false, aim: null, couple: false, use: false };
 
 function fightDuel(game, rng) {
-  const state = createDuel({ playerTier: ROBOTS[game.player.id].tier, enemyTier: ROBOTS[game.duel.enemy.id].tier, rng });
+  const state = createDuel({ playerTier: ROBOTS[game.player.id].tier + (game.player.crystal ? 4 : 0), enemyTier: ROBOTS[game.duel.enemy.id].tier, rng });
   while (!state.over) {
     if (state.turn === 'warm') {
       const hand = state.hands.warm;
@@ -21,7 +21,7 @@ function fightDuel(game, rng) {
 }
 
 /** Einfacher Bot: läuft zur nächsten Maschine, koppelt an stärkere, schießt, heilt, wechselt Sektionen. */
-export function playBot(seed, maxTime = 3600) {
+export function playBot(seed, maxTime = 3000) {
   const game = new Game({ seed }), rng = makeRng(seed);
   const log = { time: 0, stuck: 0, duels: 0 };
   let path = [], retarget = 0, last = { x: 0, y: 0 }, still = 0;
@@ -57,6 +57,13 @@ export function playBot(seed, maxTime = 3600) {
     if (prey && (ROBOTS[prey.id].tier > spec.tier || p.heat < 10)) input.couple = true;
     const target = spec.weapon.range ? game.nearest(spec.weapon.range, true) : null;
     if (target) input.fire = true;
+    const items = p.items;
+    const pick = (id) => items.indexOf(id) >= 0 && (input.item = items.indexOf(id));
+    const near = l.robots.filter((r) => game.canSee(r) && Math.hypot(r.x - p.x, r.y - p.y) < 6);
+    if (p.hp < spec.hp * 0.4) pick('zelle');
+    else if (near.length > 1 && p.shield === 0) pick('schild') || pick('impuls') || pick('koeder');
+    if (input.couple && !p.crystal && input.item === undefined) pick('kristall');
+    if (game.context?.kind === 'service' || game.context?.kind === 'core') input.use = true;
     if (path.length) { input.mx = path[0].x - p.x; input.my = path[0].y - p.y; const d = Math.hypot(input.mx, input.my) || 1; input.mx /= d; input.my /= d; }
     game.update(1 / 60, input);
     game.events.length = 0;
@@ -92,7 +99,68 @@ test('verlorener Körper wirft auf Motte zurück, erst dann droht das Ende', () 
   g.hurtPlayer(9999);
   assert.equal(g.player.id, 'motte');
   assert.equal(g.over, null);
+  for (const left of [1, 0]) {
+    g.player.safe = 0;
+    g.hurtPlayer(9999);
+    assert.equal(g.player.sparks, left);
+    assert.equal(g.over, null);
+  }
   g.player.safe = 0;
   g.hurtPlayer(9999);
   assert.equal(g.over, 'lost');
+});
+
+test('Kernkammer öffnet nur für den richtigen Körper und schwächt die Leitmaschine', () => {
+  const g = new Game({ seed: 8 });
+  g.levelId = 3;
+  const l = g.level, p = g.player, boss = l.robots.find((r) => r.boss);
+  const side = l.gate.vertical ? [1, 0] : [0, 1];
+  l.robots = [boss];
+  Object.assign(boss, { stun: 999 });
+  const stand = (o, dx, dy) => Object.assign(p, { x: o.x + 0.5 + dx, y: o.y + 0.5 + dy, safe: 9 });
+  stand(l.gate, side[0], side[1]);
+  g.update(1 / 60, IDLE);
+  assert.equal(l.gate.open, false);
+  assert.ok(g.sealed(boss));
+  Object.assign(p, { id: l.gate.body, hp: 50, heat: 50 });
+  g.update(1 / 60, IDLE);
+  assert.equal(l.gate.open, true);
+  stand(l.core, 0, 1.1);
+  g.update(1 / 60, IDLE);
+  assert.equal(g.context.kind, 'core');
+  const before = boss.hp;
+  g.update(1 / 60, { ...IDLE, use: true });
+  assert.ok(!g.sealed(boss) && boss.hp < before);
+  const again = new Game({ save: JSON.parse(JSON.stringify(g.toSave())) });
+  assert.ok(again.level.gate.open && again.level.core.used && again.level.robots[0].boss);
+});
+
+test('Biene schaltet die Dienstkonsole frei, der Vorteil gilt einmal', () => {
+  const g = new Game({ seed: 4 });
+  g.level.robots.forEach((r) => { r.stun = 999; });
+  const s = g.level.services[0];
+  for (let i = 0; i < 60 * 90 && s.active === 0; i++) { g.player.safe = 9; g.update(1 / 60, IDLE); }
+  assert.ok(s.active > 0 && s.gift);
+  s.gift = 'schild';
+  Object.assign(g.player, { x: s.x + 0.5, y: s.y + 1.6 });
+  g.update(1 / 60, IDLE);
+  g.update(1 / 60, { ...IDLE, use: true });
+  assert.equal(g.player.shield, 60);
+  assert.ok(g.player.reveal > 40);
+  assert.equal(s.active, 0);
+});
+
+test('Riss versetzt, Gegenstände wirken genau einmal', () => {
+  const g = new Game({ seed: 6 });
+  g.levelId = 2;
+  g.level.robots.forEach((r) => { r.stun = 999; });
+  const rift = g.level.traps[0], p = g.player;
+  Object.assign(p, { x: rift.x + 0.5, y: rift.y + 0.5, items: ['schild', 'koeder'] });
+  g.update(1 / 60, IDLE);
+  assert.deepEqual([Math.floor(p.x), Math.floor(p.y)], [rift.to.x, rift.to.y]);
+  g.update(1 / 60, { ...IDLE, item: 0 });
+  assert.equal(p.shield, 40);
+  g.update(1 / 60, { ...IDLE, item: 0 });
+  assert.ok(g.level.decoy);
+  assert.equal(p.items.length, 0);
 });

@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { diamonds, compare, ratings } from '../src/strength.js';
-import { ROBOT_IDS } from '../src/robots.js';
+import { ROBOTS, ROBOT_IDS } from '../src/robots.js';
 
 test('Rauten steigen mit der Stufe', () => {
   const sums = ROBOT_IDS.map((id) => diamonds(id).reduce((a, b) => a + b, 0));
-  assert.deepEqual(sums, [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4]);
+  assert.deepEqual(sums, ROBOT_IDS.map((id) => ROBOTS[id].tier / 2));
 });
 
 test('Vergleich hängt vom eigenen Körper ab', () => {

@@ -5,7 +5,7 @@ Ein Roboter-Actionspiel von oben, im Geist der 8-Bit-Zeit, für Browser und Andr
 
 Kaltgrund ist ein Erdwärmekraftwerk tief im Gletscher. Seit dem Kälteeinbruch halten seine Maschinen alles
 Warme für einen Fehler. Du bist **Motte**, ein kleines Wartungslicht: schwach, aber fähig, auf stärkere Maschinen
-zu springen und ihren Körper im Taktikduell **Glutfeld** zu übernehmen. Befreie alle acht Sektionen, dann kehrt
+zu springen und ihren Körper im Taktikduell **Glutfeld** zu übernehmen. Befreie alle zwölf Sektionen, dann kehrt
 das warme Licht zurück. Jeder neue Lauf erzeugt eine neue Anlage, der Spielstand wird automatisch gesichert.
 
 ## Steuerung
@@ -16,13 +16,23 @@ das warme Licht zurück. Jeder neue Lauf erzeugt eine neue Anlage, der Spielstan
 | Schießen | Feuer (zielt selbst) | Leertaste, Maustaste zielt | A / rechter Stick |
 | Koppeln | Koppeln | E / rechte Maustaste | X |
 | Schacht, Konsole | gelber Knopf | F | B |
+| Gegenstand | auf das Symbol tippen | 1, 2, 3 | Y |
+| Ton an/aus | Pausenmenü (Musik und Geräusche einzeln) | M | |
 | Pause | Pausenknopf | P / Esc | Start |
 
 ## Wie stark ist eine Maschine?
 
-Unter jeder Maschine stehen vier Rauten, jede halbe Raute zählt eine Stufe (1 bis 8). Grün ist schwächer als dein
+Unter jeder Maschine stehen fünf Rauten, jede halbe Raute zählt eine Stufe (1 bis 10). Grün ist schwächer als dein
 jetziger Körper, gelb ähnlich, rot stärker. Oben links stehen Panzerung und Angriff der nächsten Maschine, alle
 Werte zeigt die Maschinenkunde im Menü.
+
+## Was in Kaltgrund wartet
+
+- **14 übernehmbare Körper**, darunter Spinne (bremst mit Netzen), Igel (Stacheln rundum), Gecko (tarnt sich), Wisent (Sturmlauf) und Mammut (Druckwelle)
+- **Friedliche Helfer:** Die Biene schaltet Dienstkonsolen frei, die Schnecke wärmt
+- **Gefahren:** Bodenplatten, die sich im Takt entladen, und Risse, die dich versetzen
+- **Leitmaschinen** in drei Sektionen; ihre Kernkammer öffnet nur ein bestimmter Körper
+- **Gegenstände:** Wärmezelle, Störimpuls, Eisschild, Lockfeuer, Duellkristall
 
 ## Starten
 

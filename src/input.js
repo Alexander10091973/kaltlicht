@@ -1,6 +1,6 @@
 // Führt Touch, Tastatur, Maus und Gamepad zu einem Eingabezustand zusammen.
 const DIRS = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
-const PULSES = { KeyE: 'couple', ShiftLeft: 'couple', ShiftRight: 'couple', KeyF: 'use', Enter: 'use', Escape: 'pause', KeyP: 'pause', KeyM: 'mute' };
+const PULSES = { KeyE: 'couple', ShiftLeft: 'couple', ShiftRight: 'couple', KeyF: 'use', Enter: 'use', Escape: 'pause', KeyP: 'pause', KeyM: 'mute', Digit1: 'item0', Digit2: 'item1', Digit3: 'item2' };
 const STICK = 52;
 
 export class Input {
@@ -52,6 +52,9 @@ export class Input {
     for (const name of ['couple', 'use', 'pause']) buttons[name].addEventListener('pointerdown', () => this.pulses.add(name));
   }
 
+  /** Gegenstandsknöpfe melden ihren Platz als Impuls. */
+  bindItems(list) { list.forEach((b, i) => b.addEventListener('pointerdown', () => this.pulses.add(`item${i}`))); }
+
   reset() {
     this.keys.clear(); this.pulses.clear(); this.fireTouch.clear();
     this.stick = null;
@@ -76,14 +79,14 @@ export class Input {
       const ax = dead(pad.axes[2]), ay = dead(pad.axes[3]);
       if (Math.hypot(ax, ay) > 0.4) { aim = Math.atan2(ay, ax); fire = true; }
       if (pad.buttons[0]?.pressed || pad.buttons[7]?.pressed) fire = true;
-      for (const [i, name] of [[2, 'couple'], [1, 'use'], [9, 'pause']]) {
+      for (const [i, name] of [[2, 'couple'], [1, 'use'], [3, 'item0'], [9, 'pause']]) {
         const on = !!pad.buttons[i]?.pressed;
         if (on && !this.padHeld[i]) this.pulses.add(name);
         this.padHeld[i] = on;
       }
     }
     const pulse = (name) => this.pulses.has(name);
-    const out = { mx, my, fire, aim, couple: pulse('couple'), use: pulse('use'), pause: pulse('pause'), mute: pulse('mute') };
+    const out = { mx, my, fire, aim, couple: pulse('couple'), use: pulse('use'), pause: pulse('pause'), mute: pulse('mute'), item: [0, 1, 2].find((i) => pulse(`item${i}`)) ?? null };
     this.pulses.clear();
     return out;
   }

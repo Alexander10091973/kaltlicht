@@ -70,8 +70,8 @@ test('ohne AudioContext still und fehlerfrei', () => {
   a.unlock(); a.unlock();
   for (const n of [...NAMES, 'gibtsnicht']) a.play(n, { pan: 1, gain: 0.5 });
   for (const m of [...MODES, 'off']) a.music(m);
-  a.setMuted(true); assert.equal(a.muted, true);
-  a.setMuted(false); assert.equal(a.muted, false);
+  a.setMusic(false); assert.equal(a.musicOn, false); assert.equal(a.sfxOn, true);
+  a.setMusic(true); assert.equal(a.musicOn, true);
 });
 
 test('alle Namen des Bauplans sind vorhanden', () => {
@@ -148,15 +148,19 @@ test('verborgenes Dokument hält Ton und Planung an', async (t) => {
   assert.ok(b.ctx.started > n);
 });
 
-test('stumm wird gespeichert, gelesen und stoppt die Musik', async (t) => {
+test('Musik und Geräusche schalten getrennt, die alte Stummschaltung wird übernommen', async (t) => {
   const b = withBrowser(t, { stored: '1' }), a = createAudio();
-  assert.equal(a.muted, true);
+  assert.equal(a.musicOn, false); assert.equal(a.sfxOn, false);
   a.music('warm'); a.unlock(); await null; a.play('ui');
   assert.equal(b.ctx.started, 0);
-  a.setMuted(false);
-  assert.equal(b.store.get('kaltlicht.muted'), '0');
-  b.pass(1); assert.ok(b.ctx.started > 0);
-  a.setMuted(true); b.pass(1);
+  a.setSfx(true); a.play('ui');
+  const effects = b.ctx.started;
+  assert.ok(effects > 0);
+  a.setMusic(true);
+  assert.equal(b.store.get('kaltlicht.musicOff'), '0');
+  b.pass(1); assert.ok(b.ctx.started > effects);
+  a.setSfx(false); a.setMusic(false); b.pass(1);
+  assert.equal(b.store.get('kaltlicht.sfxOff'), '1');
   assert.equal(b.ctx.sources.size, 0);
 });
 
@@ -164,6 +168,6 @@ test('gesperrter Speicher stört nicht', (t) => {
   withBrowser(t);
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new Error('gesperrt'); } });
   const a = createAudio();
-  a.setMuted(true);
-  assert.equal(a.muted, true);
+  a.setMusic(false);
+  assert.equal(a.musicOn, false);
 });
