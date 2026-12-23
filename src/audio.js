@@ -12,8 +12,8 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 
 // ---------------------------------------------------------------- Komposition
-// Melodien stehen als Tonleiterstufen (0 = Grundton). Dadurch erklingt dasselbe Motiv
-// in Moll (title, cold, duel) und in Dur aufgelöst (warm). "." hält, "-" schweigt.
+// Melodien stehen als Tonleiterstufen (0 = Grundton). Dasselbe Motiv erklingt
+// in title, cold und duel. warm hat eine eigene, ruhige Melodie in Dur. "." hält, "-" schweigt.
 
 const MINOR = [0, 2, 3, 5, 7, 8, 10];
 const MAJOR = [0, 2, 4, 5, 7, 9, 11];
@@ -43,13 +43,11 @@ const BRIDGE = [
   '2 . . 4 7 . . 8', '8 . 6 . 3 . . 4', '1 . 2 . 1 . -1 .', '0 . . . . . . -',
 ];
 const titleLead = line([...MOTIF, '1 . . . . . . -', ...BRIDGE]);
-const warmLead = line([...MOTIF, '0 . . . . . . -', ...BRIDGE]);
 const titleChords = [0, 6, 5, 4, 0, 6, 3, 4, 5, 2, 3, 0, 5, 6, 4, 0];
-const warmChords = [0, 4, 5, 4, 0, 4, 3, 0, 0, 4, 3, 0, 5, 4, 4, 0];
 const RIPPLE = [0, 2, 4, 7, 4, 2, 4, 2];
 
 // emit(instrument, midi, längeInSchritten, lautstärke, pan)
-function ballad(scale, lead, chords, bright) {
+function ballad(scale, lead, chords) {
   return (s, emit) => {
     const bar = Math.floor(s / 8), i = s % 8, c = chords[bar];
     if (i === 0) {
@@ -57,12 +55,36 @@ function ballad(scale, lead, chords, bright) {
       [0, 2, 4].forEach((k, n) => emit('pad', pitch(scale, c - 7 + k), 7.4, 0.55, (n - 1) * 0.4));
     }
     if (i === 6 && bar % 2) emit('bass', pitch(scale, c - 10), 1.6, 0.5, 0);
-    if (bar >= 2 || bright) {
+    if (bar >= 2) {
       emit('pluck', pitch(scale, c + RIPPLE[i]), 1, i % 4 ? 0.34 : 0.48, i % 2 ? 0.35 : -0.35);
     }
     const n = lead.get(s);
     if (n) emit('lead', pitch(scale, n.d), n.len, 0.8, 0);
   };
+}
+
+// Wärme: wiegender Dreiertakt, weiche Glockentöne und viel Luft zwischen den Phrasen.
+const warmLead = line([
+  '2 . . 4 . 5', '4 . . . - -', '1 . . 2 . 4', '2 . . . - -',
+  '0 . . 2 . 5', '6 . 5 4 . .', '3 . . 2 . 1', '1 . . . - -',
+  '2 . . 4 . 5', '4 . . . - -', '1 . . 2 . 4', '2 . . . - -',
+  '0 . . 2 . 5', '4 . 2 1 . .', '0 . . . . .', '- - - - - -',
+  '5 . . 7 . .', '6 . 4 2 . .', '3 . . 5 . 4', '4 . . . - -',
+  '5 . . 7 . 8', '9 . . 7 . .', '5 . . 3 . 4', '4 . . . - -',
+  '- - - - - -', '- - - - - -', '- - - - - -', '- - - - - -',
+  '2 . . 4 . 5', '7 . . . . .', '4 . 2 1 . .', '0 . . . . -',
+]);
+const warmChords = [0, 5, 4, 2, 3, 4, 1, 4, 0, 5, 4, 2, 3, 4, 0, 0, 3, 2, 1, 4, 5, 0, 3, 4, 5, 3, 0, 4, 0, 5, 4, 0];
+
+function warm(s, emit) {
+  const bar = Math.floor(s / 6), i = s % 6, c = warmChords[bar];
+  if (i === 0) {
+    emit('bass', pitch(MAJOR, c - 14), 4, 0.6, 0);
+    [0, 2, 4].forEach((k, n) => emit('pad', pitch(MAJOR, c - 7 + k), 5.6, 0.6, (n - 1) * 0.4));
+  }
+  if (i === 2 || i === 4) emit('glow', pitch(MAJOR, c - 7 + (i === 2 ? 4 : 7)), 1.6, 0.3, i === 2 ? -0.4 : 0.4);
+  const n = warmLead.get(s);
+  if (n) emit('bell', pitch(MAJOR, n.d), n.len, 0.8, 0);
 }
 
 // Kälte: fast zwei Minuten, nur Eisdröhnen, Tropfen und Bruchstücke des Motivs.
@@ -120,8 +142,8 @@ function duel(s, emit) {
 
 /** Stücke als reine Daten: stepDur in Sekunden, steps bis zur Wiederholung. */
 export const SONGS = {
-  title: { stepDur: 30 / 80, steps: 128, level: 0.62, render: ballad(MINOR, titleLead, titleChords, false) },
-  warm: { stepDur: 30 / 88, steps: 128, level: 0.34, render: ballad(MAJOR, warmLead, warmChords, true) },
+  title: { stepDur: 30 / 80, steps: 128, level: 0.62, render: ballad(MINOR, titleLead, titleChords) },
+  warm: { stepDur: 0.31, steps: 192, level: 0.4, render: warm },
   cold: { stepDur: 30 / 66, steps: 256, level: 0.34, render: cold },
   duel: { stepDur: 15 / 138, steps: 256, level: 0.44, render: duel },
 };
@@ -133,6 +155,8 @@ const INSTRUMENTS = {
   pad: (f, d) => ({ wave: 'soft', freq: f, dur: d, attack: 0.5, release: 0.7, gain: 0.085, cutoff: 1100 }),
   pluck: (f, d) => ({ wave: 'p25', freq: f, dur: d * 0.5, attack: 0.004, release: 0.25, gain: 0.1, sustain: 0.25, cutoff: 2600, cutoffTo: 700 }),
   lead: (f, d) => ({ wave: 'p25', freq: f, dur: d * 0.92, attack: 0.02, release: 0.22, gain: 0.17, sustain: 0.55, cutoff: 2400, vibrato: d > 0.6 }),
+  bell: (f, d) => ({ wave: 'triangle', freq: f, dur: d * 0.6, attack: 0.015, release: 0.7, gain: 0.3, sustain: 0.35, cutoff: 1800 }),
+  glow: (f, d) => ({ wave: 'sine', freq: f, dur: d * 0.4, attack: 0.02, release: 0.5, gain: 0.16, sustain: 0.4 }),
   drone: (f, d) => ({ wave: 'soft', freq: f, dur: d, attack: 3.2, release: 2.4, gain: 0.09, cutoff: 260, cutoffTo: 620 }),
   thump: (f) => ({ wave: 'sine', freq: hz(50), to: hz(38), dur: 0.12, release: 0.25, gain: 0.22 }),
   drip: (f) => ({ wave: 'sine', freq: f, to: f * 1.12, dur: 0.02, release: 0.12, gain: 0.07 }),
@@ -217,9 +241,9 @@ const SFX = {
   },
   duel_tick: (v) => v({ wave: 'triangle', freq: 1050, to: 900, dur: 0.012, release: 0.045, gain: 0.24 }),
   clear: (v) => {
-    // Anfang des Motivs in Dur: die Sektion taut auf.
-    [[71, 0], [66, 0.27], [68, 0.36], [76, 0.72]].forEach(([m, at]) =>
-      v({ wave: 'p25', at, freq: hz(m), dur: m === 76 ? 0.5 : 0.12, attack: 0.01, release: m === 76 ? 0.8 : 0.25, gain: 0.19, cutoff: 2600, send: 0.5 }));
+    // Anfang der warmen Melodie: die Sektion taut auf.
+    [[68, 0], [71, 0.24], [73, 0.4], [76, 0.64]].forEach(([m, at]) =>
+      v({ wave: 'triangle', at, freq: hz(m), dur: m === 76 ? 0.5 : 0.12, attack: 0.01, release: m === 76 ? 0.8 : 0.25, gain: 0.3, cutoff: 2600, send: 0.5 }));
     [52, 59, 64, 68].forEach((m, i) =>
       v({ wave: 'soft', at: 0.36 + i * 0.05, freq: hz(m), dur: 0.9, attack: 0.25, release: 0.9, gain: 0.13, cutoff: 700, cutoffTo: 1800 }));
   },

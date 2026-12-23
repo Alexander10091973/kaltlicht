@@ -78,7 +78,7 @@ test('alle Namen des Bauplans sind vorhanden', () => {
   assert.deepEqual([...SOUND_NAMES].sort(), [...NAMES].sort());
 });
 
-test('Stücke liefern gültige Töne, cold ist lang, warm und title teilen das Motiv', () => {
+test('Stücke liefern gültige Töne, cold ist lang, warm hat eine eigene Melodie', () => {
   const lead = {};
   for (const [name, s] of Object.entries(SONGS)) {
     let count = 0;
@@ -86,13 +86,13 @@ test('Stücke liefern gültige Töne, cold ist lang, warm und title teilen das M
     for (let i = 0; i < s.steps; i++) s.render(i, (ins, midi, len, vel, pan) => {
       count++;
       assert.ok(midi > 20 && midi < 115 && len > 0 && vel > 0 && vel <= 1 && Math.abs(pan) <= 1, `${name} ${i} ${ins}`);
-      if (ins === 'lead') lead[name].push([i, midi]);
+      if (ins === 'lead' || ins === 'bell') lead[name].push([i, midi]);
     });
     assert.ok(count > 20);
   }
   assert.ok(SONGS.cold.steps * SONGS.cold.stepDur > 90);
-  assert.deepEqual(lead.title.map((n) => n[0]), lead.warm.map((n) => n[0]));
-  assert.notDeepEqual(lead.title, lead.warm);
+  assert.ok(lead.title.length > 20 && lead.warm.length > 20);
+  assert.notDeepEqual(lead.title.map((n) => n[0]), lead.warm.map((n) => n[0]));
 });
 
 test('music vor unlock startet danach; unlock ist idempotent', (t) => {
