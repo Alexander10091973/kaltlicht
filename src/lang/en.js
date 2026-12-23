@@ -11,8 +11,14 @@ export default {
     couple: 'On your own you are weak. "Couple" makes you leap at a machine. Win the Emberfield duel and its body is yours.',
     heat: 'Borrowed bodies cool down. Thermal springs warm and repair you. Inside a borrowed body, machines only notice you up close or when you shoot.',
     duel: 'Emberfield: take turns placing crystals. Stronger ones flip weaker neighbours. Whoever holds more cells at the end wins.',
+    strength: 'Diamonds below machines show their level. All values are in the machine guide in the menu.',
     touch: 'Touch: drag on the left to move, use the buttons on the right.',
     keys: 'Keyboard: WASD or arrows, Space shoots, E couples, F uses shafts and consoles, P pauses. The mouse aims. Gamepads work too.',
+  },
+  guide: {
+    title: 'Machine guide', intro: 'Diamonds show the level from 1 to 8, each half diamond is one level. The higher, the harder the duel. In the game they appear below each machine. The colour compares it with your current body: green weaker, yellow similar, red stronger.',
+    hp: 'Armour', speed: 'Speed', power: 'Attack', heat: 'Heat', strength: 'Level {n}',
+    bolt: 'Single shot', arc: 'Short-range arc', burst: 'Triple shot', lance: 'Fast beam', ram: 'Ramming only',
   },
   hud: {
     machines: 'Machines: {n}', score: 'Score', fire: 'Fire', couple: 'Couple', use: 'Use', heat: 'Heat', health: 'Condition',

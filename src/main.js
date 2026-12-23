@@ -1,13 +1,14 @@
 // Bildschirm, Menüs und Hauptschleife. Die Spielregeln stehen in game.js.
 import { Game } from './game.js';
 import { Input } from './input.js';
-import { ROBOTS } from './robots.js';
+import { ROBOTS, ROBOT_IDS } from './robots.js';
 import { LINKS } from './world.js';
 import { makeRng } from './rng.js';
 import { createDuel } from './duel.js';
 import { DuelView } from './duelview.js';
 import { createAudio } from './audio.js';
 import { drawRobot, buildFloor, drawTileFx, drawShot, drawTitleScene } from './art.js';
+import { diamonds, compare, ratings, values } from './strength.js';
 import { t, initLanguage, setLanguage, getLanguage, languages } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
@@ -74,15 +75,55 @@ function showTitle(confirm = false) {
   if (save) sheet.append(button(t('menu.resume'), () => start(save), true));
   sheet.append(button(t('menu.start'), () => (save && !confirm ? showTitle(true) : start(null)), !save));
   if (confirm) sheet.append(el('p', { className: 'note', textContent: t('menu.overwrite') }));
-  sheet.append(button(t('menu.help'), () => showHelp(showTitle)), soundButton(showTitle), settingsRow(showTitle));
+  sheet.append(button(t('menu.help'), () => showHelp(showTitle)), button(t('guide.title'), () => showGuide(showTitle)), soundButton(showTitle), settingsRow(showTitle));
   if (best) sheet.append(el('p', { className: 'note', textContent: t('menu.best', { score: best }) }));
   showMenu(false, sheet);
 }
 
 function showHelp(back) {
   const sheet = el('div', { className: 'sheet wide' }, el('h2', { textContent: t('menu.help') }));
-  for (const key of ['story', 'goal', 'couple', 'heat', 'duel', 'touch', 'keys']) sheet.append(el('p', { textContent: t(`help.${key}`) }));
+  for (const key of ['story', 'goal', 'couple', 'heat', 'duel', 'strength', 'touch', 'keys']) sheet.append(el('p', { textContent: t(`help.${key}`) }));
   sheet.append(button(t('menu.back'), () => back(), true));
+  showMenu(true, sheet);
+  $('menu').scrollTop = 0;
+}
+
+const COMPARE = { weaker: '#7fdc9a', similar: '#ffd34a', stronger: '#ff6a4a' };
+/** Vier Rauten nebeneinander, mittig um x; halbe Füllung = halbe Raute. */
+function drawDiamonds(g, id, x, y, r, color) {
+  diamonds(id).forEach((fill, i) => {
+    const cx = x + (i - 1.5) * r * 2.3;
+    const path = (right) => { g.beginPath(); g.moveTo(cx, y - r); if (right) g.lineTo(cx + r, y); g.lineTo(cx, y + r); g.lineTo(cx - r, y); g.closePath(); };
+    path(true);
+    g.fillStyle = '#041015'; g.fill();
+    if (fill > 0) { path(fill === 1); g.fillStyle = color; g.fill(); }
+    path(true);
+    g.lineWidth = 1; g.strokeStyle = fill > 0 ? color : '#9dbdc466'; g.stroke();
+  });
+}
+
+function showGuide(back) {
+  const own = game?.player.id ?? 'motte';
+  const sheet = el('div', { className: 'sheet wide' }, el('h2', { textContent: t('guide.title') }), el('p', { textContent: t('guide.intro') }));
+  const list = el('ul', { id: 'guide' });
+  for (const id of ROBOT_IDS) {
+    const pic = el('canvas', { width: 176, height: 212 }), g = pic.getContext('2d');
+    g.scale(2, 2);
+    drawRobot(g, id, 44, 46, 34 + ROBOTS[id].radius * 60, { angle: -Math.PI / 2, t: 0.4, moving: false, hurt: 0, possessed: id === own, frozen: false });
+    if (id !== 'motte') drawDiamonds(g, id, 44, 97, 6, COMPARE[compare(id, own)]);
+    pic.setAttribute('role', 'img');
+    pic.setAttribute('aria-label', t('guide.strength', { n: ROBOTS[id].tier }));
+    const facts = el('div', {}, el('strong', { textContent: robotName(id) }), el('span', { className: 'note', textContent: id === 'motte' ? '' : ` ${t('guide.strength', { n: ROBOTS[id].tier })}` }));
+    facts.append(el('div', { className: 'note', textContent: t(`guide.${ROBOTS[id].weapon.kind}`) }));
+    for (const [key, value] of Object.entries(ratings(id))) {
+      if (key === 'heat' && id === 'motte') continue;
+      const fill = el('i');
+      fill.style.width = `${Math.round(value * 100)}%`;
+      facts.append(el('div', { className: 'stat' }, el('span', { textContent: t(`guide.${key}`) }), el('div', { className: `bar ${key}` }, fill), el('b', { textContent: key === 'heat' ? `${values(id).heat} s` : key === 'speed' ? values(id).speed.toLocaleString(getLanguage()) : Math.round(values(id)[key]) })));
+    }
+    list.append(el('li', { className: id === own && game ? 'own' : '' }, pic, facts));
+  }
+  sheet.append(list, button(t('menu.back'), () => back(), true));
   showMenu(true, sheet);
   $('menu').scrollTop = 0;
 }
@@ -103,7 +144,7 @@ function showPause() {
   save();
   const sheet = el('div', { className: 'sheet' }, el('h2', { textContent: t('menu.pause') }));
   sheet.insertAdjacentHTML('beforeend', stationMap());
-  sheet.append(button(t('menu.resume'), resume, true), button(t('menu.help'), () => showHelp(showPause)), soundButton(showPause), settingsRow(showPause), button(t('menu.quit'), showTitle));
+  sheet.append(button(t('menu.resume'), resume, true), button(t('menu.help'), () => showHelp(showPause)), button(t('guide.title'), () => showGuide(showPause)), soundButton(showPause), settingsRow(showPause), button(t('menu.quit'), showTitle));
   showMenu(true, sheet);
 }
 function resume() {
@@ -305,6 +346,7 @@ function drawPlay(dt) {
     if (!game.canSee(r)) continue;
     const size = ROBOTS[r.id].radius * 2.3 * tile;
     drawRobot(ctx, r.id, r.x * tile, r.y * tile, size, { angle: r.angle, t: clock + r.think, moving: Math.hypot(r.vx, r.vy) > 0.3, hurt: r.hurt * 5, possessed: false, frozen: r.stun > 0 });
+    drawDiamonds(ctx, r.id, r.x * tile, r.y * tile + size * 0.72, 5, COMPARE[compare(r.id, p.id)]);
     const full = ROBOTS[r.id].hp;
     if (r.hp < full) {
       ctx.fillStyle = '#04101588'; ctx.fillRect(r.x * tile - 14, r.y * tile - size * 0.72, 28, 4);
@@ -344,7 +386,7 @@ const shown = {};
 function setText(id, text) { if (shown[id] !== text) { shown[id] = text; $(id).textContent = text; } }
 function updateHud() {
   const p = game.player, spec = ROBOTS[p.id], host = p.id !== 'motte';
-  setText('body', robotName(p.id));
+  setText('body', host ? `${robotName(p.id)} · ${t('guide.strength', { n: spec.tier })}` : robotName(p.id));
   setText('section', sectionName(game.levelId));
   setText('machines', t('hud.machines', { n: game.level.robots.length }));
   setText('score', String(game.score));
@@ -355,6 +397,14 @@ function updateHud() {
   $('fire').disabled = spec.weapon.kind === 'ram';
   $('couple').classList.toggle('wait', p.leapPause > 0);
   $('hud').classList.toggle('touch', input.touched);
+  // Steckbrief der nächsten sichtbaren Maschine
+  const foe = game.nearest(7, false);
+  $('foe').hidden = !foe;
+  if (foe) {
+    setText('foename', `${robotName(foe.id)} · ${t('guide.strength', { n: ROBOTS[foe.id].tier })}`);
+    setText('foestats', `${t('guide.hp')} ${Math.ceil(foe.hp)} · ${t('guide.power')} ${Math.round(values(foe.id).power)}`);
+    $('foe').style.borderColor = COMPARE[compare(foe.id, p.id)];
+  }
   const c = game.context;
   $('use').hidden = !c;
   if (c) setText('use', c.kind === 'shaft' ? t('hud.shaftTo', { name: sectionName(c.shaft.link) }) : t('hud.console'));

@@ -18,6 +18,12 @@ das warme Licht zurück. Jeder neue Lauf erzeugt eine neue Anlage, der Spielstan
 | Schacht, Konsole | gelber Knopf | F | B |
 | Pause | Pausenknopf | P / Esc | Start |
 
+## Wie stark ist eine Maschine?
+
+Unter jeder Maschine stehen vier Rauten, jede halbe Raute zählt eine Stufe (1 bis 8). Grün ist schwächer als dein
+jetziger Körper, gelb ähnlich, rot stärker. Oben links stehen Panzerung und Angriff der nächsten Maschine, alle
+Werte zeigt die Maschinenkunde im Menü.
+
 ## Starten
 
 Kein Build, keine Abhängigkeiten. Einen beliebigen Webserver im Ordner starten:

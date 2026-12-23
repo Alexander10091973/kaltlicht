@@ -11,8 +11,14 @@ export default {
     couple: 'Da sola sei debole. Con «Aggancia» salti su una macchina. Se vinci il duello Campo di brace, il suo corpo è tuo.',
     heat: 'I corpi presi in prestito si raffreddano. Le sorgenti termali scaldano e riparano. In un corpo altrui le macchine ti notano solo da vicino o quando spari.',
     duel: 'Campo di brace: a turno si posano cristalli. I più forti ribaltano i vicini più deboli. Vince chi alla fine ha più celle.',
+    strength: 'I rombi sotto le macchine ne indicano il livello. Tutti i valori sono nella guida alle macchine del menu.',
     touch: 'Touch: trascina a sinistra per muoverti, usa i pulsanti a destra.',
     keys: 'Tastiera: WASD o frecce, Spazio spara, E aggancia, F usa pozzi e console, P pausa. Il mouse mira. Funzionano anche i gamepad.',
+  },
+  guide: {
+    title: 'Guida alle macchine', intro: 'I rombi indicano il livello da 1 a 8, ogni mezzo rombo vale un livello. Più è alto, più duro è il duello. Nel gioco appaiono sotto ogni macchina. Il colore fa il confronto con il tuo corpo attuale: verde più debole, giallo simile, rosso più forte.',
+    hp: 'Corazza', speed: 'Velocità', power: 'Attacco', heat: 'Calore', strength: 'Livello {n}',
+    bolt: 'Colpo singolo', arc: 'Scarica a corto raggio', burst: 'Colpo triplo', lance: 'Raggio veloce', ram: 'Solo speronamento',
   },
   hud: {
     machines: 'Macchine: {n}', score: 'Punti', fire: 'Fuoco', couple: 'Aggancia', use: 'Usa', heat: 'Calore', health: 'Stato',
