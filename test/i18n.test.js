@@ -18,3 +18,12 @@ test('alle Sprachen haben dieselben Schlüssel und Platzhalter', () => {
     assert.equal(lang.sections.length, 12);
   }
 });
+
+test('jedes Hilfethema hat Titel und Einträge aus Stichwort und Text', () => {
+  for (const [code, lang] of Object.entries(LANGUAGES)) {
+    for (const [id, topic] of Object.entries(lang.help)) {
+      assert.ok(topic.title && (topic.intro || topic.entries), `${code}: ${id}`);
+      for (const e of Object.values(topic.entries ?? {})) assert.equal(e.length, 2, `${code}: ${id}`);
+    }
+  }
+});

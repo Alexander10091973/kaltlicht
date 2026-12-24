@@ -9,6 +9,7 @@ import { createDuel } from './duel.js';
 import { DuelView } from './duelview.js';
 import { createAudio } from './audio.js';
 import { drawRobot, buildFloor, drawTileFx, drawShot, drawTitleScene, drawHazard, drawItem, drawShield, drawDecoy } from './art.js';
+import { buildHelp, drawRift, drawGate } from './help.js';
 import { diamonds, compare, ratings, values } from './strength.js';
 import { t, initLanguage, setLanguage, getLanguage, languages } from './i18n.js';
 
@@ -102,10 +103,10 @@ function showTitle(confirm = false) {
   showMenu(false, sheet);
 }
 
+let helpOpen = 'goal'; // zuletzt aufgeklapptes Thema
 function showHelp(back) {
-  const sheet = el('div', { className: 'sheet wide' }, el('h2', { textContent: t('menu.help') }));
-  for (const key of ['story', 'goal', 'couple', 'heat', 'duel', 'charge', 'items', 'service', 'hazards', 'boss', 'sparks', 'strength', 'touch', 'keys']) sheet.append(el('p', { textContent: t(`help.${key}`) }));
-  sheet.append(button(t('menu.back'), () => back(), true));
+  const sheet = el('div', { className: 'sheet wide' }, el('h2', { textContent: t('menu.help') }), buildHelp(helpOpen, (id) => { helpOpen = id; }));
+  sheet.append(button(t('guide.title'), () => showGuide(() => showHelp(back))), button(t('menu.back'), () => back(), true));
   showMenu(true, sheet);
   $('menu').scrollTop = 0;
 }
@@ -317,33 +318,6 @@ window.kaltlichtBack = () => {
 };
 
 // --- Zeichnen --------------------------------------------------------------
-/** Riss im Eis: dunkler Spalt mit wanderndem Schimmer, aus der Ferne leicht zu übersehen. */
-function drawRift(o) {
-  const x = (o.x + 0.5) * tile, y = (o.y + 0.5) * tile, r = tile * 0.4, near = Math.hypot(o.x + 0.5 - game.player.x, o.y + 0.5 - game.player.y);
-  ctx.save();
-  ctx.translate(x, y); ctx.rotate(o.x * 1.7 + o.y);
-  ctx.globalAlpha = Math.max(0.35, Math.min(1, 1.5 - near / 5));
-  ctx.beginPath();
-  for (const s of [1, -1]) for (let i = -4; i <= 4; i++) {
-    const k = (i / 4) * s;
-    ctx.lineTo(k * r, s * (1 - k * k) * r * 0.42 + ((i & 1) ? r * 0.09 : 0));
-  }
-  ctx.closePath();
-  ctx.fillStyle = '#1b0f3d'; ctx.fill();
-  ctx.lineWidth = 2; ctx.strokeStyle = '#b79bff'; ctx.stroke();
-  ctx.fillStyle = '#e6dcff';
-  for (let i = 0; i < 3; i++) { const a = clock * 1.5 + i * 2.1, q = (clock * 0.4 + i / 3) % 1; ctx.fillRect(Math.cos(a) * r * (1 - q), Math.sin(a) * r * (1 - q) * 0.6, 2.5, 2.5); }
-  ctx.restore();
-}
-
-/** Siegel der Kernkammer mit Bild des passenden Körpers. */
-function drawGate(g) {
-  const x = (g.x + 0.5) * tile, y = (g.y + 0.5) * tile, r = tile * 0.44;
-  ctx.fillStyle = '#1b0f3d'; ctx.strokeStyle = '#b79bff'; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
-  drawRobot(ctx, g.body, x, y, r * 1.45, { angle: -Math.PI / 2, t: 0.4 });
-}
-
 function drawCore(c) {
   const x = (c.x + 0.5) * tile, y = (c.y + 0.5) * tile, r = tile * (0.62 + 0.06 * Math.sin(clock * 3));
   ctx.lineWidth = 3; ctx.strokeStyle = c.used ? '#b79bff44' : '#b79bff';
@@ -433,8 +407,11 @@ function drawPlay(dt) {
   drawTileFx(ctx, l, view, clock);
   const inView = (o) => o.x >= view.x0 - 1 && o.x <= view.x1 && o.y >= view.y0 - 1 && o.y <= view.y1;
   for (const h of l.hazards) if (inView(h)) { const { state, k: q } = hazardState(h, game.time, l.cleared); drawHazard(ctx, { x: h.x, y: h.y, state, k: q }, tile, clock); }
-  if (!l.cleared) for (const o of l.traps) if (inView(o)) drawRift(o);
-  if (l.gate && !l.gate.open) drawGate(l.gate);
+  if (!l.cleared) for (const o of l.traps) if (inView(o)) {
+    const near = Math.hypot(o.x + 0.5 - p.x, o.y + 0.5 - p.y); // aus der Ferne leicht zu übersehen
+    drawRift(ctx, (o.x + 0.5) * tile, (o.y + 0.5) * tile, tile * 0.4, o.x * 1.7 + o.y, clock, Math.max(0.35, Math.min(1, 1.5 - near / 5)));
+  }
+  if (l.gate && !l.gate.open) drawGate(ctx, l.gate.body, (l.gate.x + 0.5) * tile, (l.gate.y + 0.5) * tile, tile * 0.44);
   if (l.core) drawCore(l.core);
   for (const o of l.loot) if (inView(o)) drawItem(ctx, o.id, (o.x + 0.5) * tile, (o.y + 0.5) * tile, tile * 0.7, clock);
   if (l.decoy) drawDecoy(ctx, l.decoy.x * tile, l.decoy.y * tile, tile * 0.8, clock);

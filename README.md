@@ -65,7 +65,7 @@ immer derselbe Signaturschlüssel benutzt werden (`KEYSTORE`, `KEYSTORE_PASS`). 
 ## Aufbau
 
 `game.js` Spielregeln · `world.js` Anlagengenerator · `duel.js`, `duelview.js` Glutfeld · `art.js` Grafik ·
-`audio.js` Klang und Musik · `input.js` Eingabe · `main.js` Bildschirm und Menüs · `robots.js` Maschinenwerte ·
+`audio.js` Klang und Musik · `input.js` Eingabe · `main.js` Bildschirm und Menüs · `robots.js` Maschinenwerte · `help.js` Hilfe ·
 `lang/` Texte · `android/` App-Hülle. Mehr in [docs/BAUPLAN.md](docs/BAUPLAN.md).
 
 Grafik, Musik, Karten und Texte sind eigens für dieses Spiel entstanden und werden vollständig im Code erzeugt.

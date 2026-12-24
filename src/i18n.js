@@ -12,6 +12,9 @@ export function t(key, vars = {}) {
   return String(text).replace(/\{(\w+)\}/g, (all, name) => (name in vars ? vars[name] : all));
 }
 
+/** Ganzer Zweig der Texte, etwa alle Einträge eines Hilfethemas. */
+export const branch = (key) => lookup(current, key) ?? lookup(FALLBACK, key);
+
 export const languages = () => Object.entries(LANGUAGES).map(([code, l]) => ({ code, label: l.label }));
 export const getLanguage = () => current;
 

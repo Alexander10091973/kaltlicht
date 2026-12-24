@@ -5,21 +5,73 @@ export default {
     back: 'Zurück', pause: 'Pause', quit: 'Zum Titel', music: 'Musik', sfx: 'Geräusche', on: 'an', off: 'aus', best: 'Bestwert: {score}',
     overwrite: 'Der gespeicherte Lauf wird ersetzt. Zum Bestätigen noch einmal tippen.',
   },
+  // Hilfe: Thema -> Titel und Einträge [Stichwort, Text]. Die Bilder dazu stehen in src/help.js.
   help: {
-    story: 'Kaltgrund, ein Erdwärmekraftwerk tief im Eis. Seit dem Kälteeinbruch halten die Maschinen alles Warme für einen Fehler. Du bist Motte, ein kleines Wartungslicht.',
-    goal: 'Schalte in allen zwölf Sektionen jede Maschine aus. Dann kehrt dort das warme Licht zurück.',
-    couple: 'Allein bist du schwach. Mit „Koppeln“ springst du auf eine Maschine. Gewinnst du das Glutfeld-Duell, gehört ihr Körper dir.',
-    heat: 'Fremde Körper kühlen aus. Thermalquellen wärmen und reparieren dich. Im fremden Körper erkennen dich Maschinen erst aus der Nähe oder wenn du schießt.',
-    duel: 'Glutfeld: Lege abwechselnd Kristalle. Stärkere kippen schwächere Nachbarn. Wer am Ende mehr Zellen hält, gewinnt.',
-    strength: 'Rauten unter den Maschinen zeigen ihre Stufe. Alle Werte stehen unter „Maschinenkunde“ im Menü.',
-    charge: 'Ladungen: Sammle bis zu drei der rosa Sechsecke. Im Duell kostet es je eine Ladung, alle drei Kristalle zu tauschen oder den ausgewählten um 1 aufzuwerten. Tastatur: Q tauscht, E wertet auf.',
-    items: 'Gegenstände: Bis zu drei trägst du bei dir. Ein Tipp auf das Symbol benutzt sie, jede nur einmal. Zerstörte Maschinen lassen manchmal welche fallen.',
-    service: 'Dienstkonsolen: Die Biene schaltet sie von Zeit zu Zeit frei. Solange sie leuchten, holst du dir dort einen Vorteil und siehst 45 Sekunden lang alle Maschinen der Sektion. Die Kernkonsole zeigt sie ebenfalls.',
-    hazards: 'Vorsicht: Platten entladen sich im Takt, das Aufleuchten warnt dich. Schimmernde Risse im Boden versetzen dich an eine andere Stelle.',
-    boss: 'Leitmaschinen: In drei Sektionen wacht ein Boss. Er lässt sich erst koppeln und voll treffen, wenn du die Kernkonsole benutzt. Ihre Kammer öffnet sich nur für den Körper, der auf dem Siegel abgebildet ist.',
-    sparks: 'Ersatzfunken: Erlischt Motte, zündet ein Funke sie neu. Du startest mit zwei, für je drei befreite Sektionen gibt es einen dazu.',
-    touch: 'Touch: links ziehen zum Bewegen, rechts die Knöpfe.',
-    keys: 'Tastatur: WASD oder Pfeile, Leertaste schießt, E koppelt, F benutzt Schacht und Konsole, 1 bis 3 benutzen Gegenstände, M schaltet Ton, P Pause. Die Maus zielt. Gamepads gehen auch.',
+    goal: {
+      title: 'Worum es geht',
+      entries: {
+        story: ['Die Lage', 'Kaltgrund ist ein Erdwärmekraftwerk tief im Eis. Seit dem Kälteeinbruch halten die Maschinen alles Warme für einen Fehler.'],
+        aim: ['Dein Ziel', 'Schalte in allen zwölf Sektionen jede feindliche Maschine aus. Dann kehrt dort das warme Licht zurück.'],
+        sparks: ['Ersatzfunken ✦', 'Erlischt Motte, zündet ein Funke sie neu. Du startest mit zwei und bekommst für je drei befreite Sektionen einen dazu.'],
+        save: ['Speichern', 'Das Spiel speichert von selbst, etwa bei Pause und Sektionswechsel.'],
+      },
+    },
+    controls: {
+      title: 'Steuerung',
+      entries: {
+        touch: ['Touch', 'Links ziehen: bewegen. Feuer: schießen, zielt von selbst. Koppeln: auf eine Maschine springen. Gegenstand antippen: benutzen. Der gelbe Knopf erscheint an Schächten und Konsolen.'],
+        keys: ['Tastatur und Maus', 'WASD oder Pfeile: bewegen. Leertaste oder Maustaste: schießen. E: koppeln. F: benutzen. 1 bis 3: Gegenstände. P: Pause. M: Ton. Im Duell: Q tauscht, E wertet auf.'],
+        pad: ['Gamepad', 'Linker Stick: bewegen. A oder rechter Stick: schießen. X: koppeln. B: benutzen. Y: erster Gegenstand. Im Duell: A legt, X tauscht, Y wertet auf, LB und RB wählen.'],
+      },
+    },
+    body: {
+      title: 'Körper übernehmen',
+      entries: {
+        couple: ['Koppeln', 'Allein bist du schwach. Spring auf eine Maschine und gewinne das Duell, dann gehört ihr Körper dir, samt Waffe und Fähigkeit.'],
+        heat: ['Wärme', 'Fremde Körper kühlen aus, das zeigt der orange Balken. Ist er leer, bist du wieder Motte. Wärme bekommst du an Thermalquellen.'],
+        hide: ['Tarnung', 'Im fremden Körper erkennen dich Maschinen erst aus der Nähe oder wenn du schießt.'],
+        level: ['Stufe', 'Die Rauten unter einer Maschine zeigen ihre Stufe, jede halbe zählt eins. Grün ist schwächer als du, gelb ähnlich, rot stärker.'],
+      },
+    },
+    duel: {
+      title: 'Das Duell: Glutfeld',
+      entries: {
+        rule: ['So geht es', 'Ihr legt abwechselnd Kristalle der Stärke 1 bis 3. Stärkere kippen schwächere Nachbarn auf die eigene Seite. Wer am Ende mehr Zellen hält, gewinnt.'],
+        time: ['Zugzeit', 'Du hast acht Sekunden pro Zug. Danach wird zufällig für dich gelegt.'],
+        charge: ['Ladungen', 'Eine Ladung tauscht alle drei Kristalle oder wertet den ausgewählten um 1 auf. Du trägst bis zu drei. Spar sie für starke Gegner.'],
+        lose: ['Verloren?', 'Ein fremder Körper geht dabei kaputt. Motte selbst verliert einen Teil ihrer Gesundheit.'],
+      },
+    },
+    places: {
+      title: 'Orte und Helfer',
+      entries: {
+        shaft: ['Schacht', 'Bringt dich in eine andere Sektion. Den Plan siehst du in der Pause.'],
+        well: ['Thermalquelle', 'Stell dich darauf, um dich zu wärmen und zu reparieren. Sie lädt sich langsam wieder auf.'],
+        console: ['Kartenkonsole', 'Lädt die Karte der Sektion und zeigt darauf auch die Maschinen.'],
+        bee: ['Biene', 'Ein friedlicher Helfer. Sie schaltet ab und zu die Dienstkonsole frei.'],
+        service: ['Dienstkonsole', 'Solange sie leuchtet, bekommst du dort einen Vorteil und siehst 45 Sekunden lang alle Maschinen der Sektion.'],
+        snail: ['Schnecke', 'Ebenfalls friedlich. In ihrer Nähe wirst du gewärmt und geheilt.'],
+      },
+    },
+    danger: {
+      title: 'Gefahren',
+      entries: {
+        plate: ['Entladungen', 'Bodenplatten entladen sich im Takt. Das Aufleuchten warnt dich. Maschinen, die dich jagen, trifft es auch.'],
+        rift: ['Risse', 'Schimmernde Risse versetzen dich an eine andere Stelle der Sektion.'],
+        web: ['Netze', 'Die Spinne bremst dich mit ihren Netzen.'],
+        cloak: ['Tarnkappe', 'Der Gecko ist fast unsichtbar, bis du ihm nahe kommst.'],
+        wind: ['Rote Fläche', 'Wisent und Mammut holen erst aus. Verlass die rote Fläche, bevor sie zuschlagen.'],
+      },
+    },
+    boss: {
+      title: 'Leitmaschinen',
+      entries: {
+        seal: ['Versiegelt', 'In drei Sektionen wacht ein Boss. Sein Siegel halbiert deinen Schaden und verhindert das Koppeln.'],
+        gate: ['Kernkammer', 'Ihre Tür öffnet sich nur für den Körper, der auf dem Siegel abgebildet ist. Übernimm so eine Maschine und geh hin.'],
+        core: ['Kernkonsole', 'Sie bricht das Siegel, schwächt und lähmt den Boss und zeigt dir 45 Sekunden lang alle Maschinen.'],
+      },
+    },
+    items: { title: 'Gegenstände', intro: 'Du trägst bis zu drei, jeder wirkt einmal. Zerstörte Maschinen lassen manchmal welche fallen. Ladungen zählen extra.' },
   },
   guide: {
     title: 'Maschinenkunde', intro: 'Rauten zeigen die Stufe von 1 bis 10, jede halbe Raute zählt eine Stufe. Je höher, desto schwerer das Duell. Im Spiel stehen sie unter jeder Maschine. Die Farbe vergleicht mit deinem jetzigen Körper: grün schwächer, gelb ähnlich, rot stärker.',

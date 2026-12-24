@@ -5,21 +5,73 @@ export default {
     back: 'Indietro', pause: 'Pausa', quit: 'Torna al titolo', music: 'Musica', sfx: 'Suoni', on: 'sì', off: 'no', best: 'Record: {score}',
     overwrite: 'La partita salvata verrà sostituita. Tocca di nuovo per confermare.',
   },
+  // Hilfe: Thema -> Titel und Einträge [Stichwort, Text]. Die Bilder dazu stehen in src/help.js.
   help: {
-    story: 'Kaltgrund è una centrale geotermica nel cuore del ghiaccio. Dopo la grande gelata le macchine considerano un guasto tutto ciò che è caldo. Tu sei Falena, una piccola luce di manutenzione.',
-    goal: 'Spegni tutte le macchine nelle dodici sezioni. In ogni sezione liberata torna la luce calda.',
-    couple: 'Da sola sei debole. Con «Aggancia» salti su una macchina. Se vinci il duello Campo di brace, il suo corpo è tuo.',
-    heat: 'I corpi presi in prestito si raffreddano. Le sorgenti termali scaldano e riparano. In un corpo altrui le macchine ti notano solo da vicino o quando spari.',
-    duel: 'Campo di brace: a turno si posano cristalli. I più forti ribaltano i vicini più deboli. Vince chi alla fine ha più celle.',
-    strength: 'I rombi sotto le macchine ne indicano il livello. Tutti i valori sono nella guida alle macchine del menu.',
-    charge: 'Cariche: raccogli fino a tre esagoni rosa. In duello una carica cambia tutti e tre i cristalli o aumenta di 1 quello scelto. Tastiera: Q cambia, E potenzia.',
-    items: 'Oggetti: puoi portarne fino a tre. Tocca il simbolo per usarne uno, ognuno vale una sola volta. Le macchine distrutte a volte ne lasciano cadere.',
-    service: 'Console di servizio: ogni tanto l’ape le attiva. Finché brillano puoi prenderti un vantaggio e vedere per 45 secondi tutte le macchine della sezione. Anche la console del nucleo le mostra.',
-    hazards: 'Attenzione: alcune piastre si scaricano a ritmo e si illuminano per avvisarti. Le fenditure scintillanti nel pavimento ti spostano altrove.',
-    boss: 'Unità di comando: in tre sezioni c’è un boss. Puoi agganciarlo e colpirlo a piena forza solo dopo aver usato la console del nucleo. La sua camera si apre solo per il corpo raffigurato sul sigillo.',
-    sparks: 'Scintille di riserva: quando Falena si spegne, una scintilla la riaccende. Parti con due e ne ottieni una ogni tre sezioni liberate.',
-    touch: 'Touch: trascina a sinistra per muoverti, usa i pulsanti a destra.',
-    keys: 'Tastiera: WASD o frecce, Spazio spara, E aggancia, F usa pozzi e console, 1-3 usano gli oggetti, M attiva o disattiva l’audio, P pausa. Il mouse mira. Funzionano anche i gamepad.',
+    goal: {
+      title: 'Le basi',
+      entries: {
+        story: ['La situazione', 'Kaltgrund è una centrale geotermica nel cuore del ghiaccio. Dopo la grande gelata le macchine considerano un guasto tutto ciò che è caldo.'],
+        aim: ['Il tuo obiettivo', 'Spegni tutte le macchine ostili nelle dodici sezioni. In ogni sezione liberata torna la luce calda.'],
+        sparks: ['Scintille di riserva ✦', 'Quando Falena si spegne, una scintilla la riaccende. Parti con due e ne ottieni una ogni tre sezioni liberate.'],
+        save: ['Salvataggio', 'Il gioco salva da solo, per esempio in pausa e quando cambi sezione.'],
+      },
+    },
+    controls: {
+      title: 'Comandi',
+      entries: {
+        touch: ['Touch', 'Trascina a sinistra: muoviti. Fuoco: spara e mira da solo. Aggancia: salta su una macchina. Tocca un oggetto: usalo. Il pulsante giallo appare presso pozzi e console.'],
+        keys: ['Tastiera e mouse', 'WASD o frecce: muoviti. Spazio o tasto del mouse: spara. E: aggancia. F: usa. Da 1 a 3: oggetti. P: pausa. M: audio. In duello: Q cambia, E potenzia.'],
+        pad: ['Gamepad', 'Stick sinistro: muoviti. A o stick destro: spara. X: aggancia. B: usa. Y: primo oggetto. In duello: A posa, X cambia, Y potenzia, LB e RB scelgono.'],
+      },
+    },
+    body: {
+      title: 'Conquistare i corpi',
+      entries: {
+        couple: ['Agganciare', 'Da sola sei debole. Salta su una macchina e vinci il duello: il suo corpo è tuo, con arma e abilità.'],
+        heat: ['Calore', 'I corpi presi in prestito si raffreddano, come mostra la barra arancione. Quando è vuota torni Falena. Le sorgenti termali ti ridanno calore.'],
+        hide: ['Travestimento', 'In un corpo altrui le macchine ti notano solo da vicino o quando spari.'],
+        level: ['Livello', 'I rombi sotto una macchina ne indicano il livello, ogni mezzo rombo vale uno. Verde è più debole di te, giallo simile, rosso più forte.'],
+      },
+    },
+    duel: {
+      title: 'Il duello: Campo di brace',
+      entries: {
+        rule: ['Come funziona', 'A turno si posano cristalli di forza da 1 a 3. I più forti ribaltano i vicini più deboli. Vince chi alla fine ha più celle.'],
+        time: ['Tempo', 'Hai otto secondi per mossa. Poi un cristallo viene posato a caso per te.'],
+        charge: ['Cariche', 'Una carica cambia tutti e tre i cristalli o aumenta di 1 quello scelto. Puoi portarne fino a tre. Conservale per gli avversari forti.'],
+        lose: ['Hai perso?', 'Il corpo preso in prestito va distrutto. Falena invece perde parte della sua salute.'],
+      },
+    },
+    places: {
+      title: 'Luoghi e aiutanti',
+      entries: {
+        shaft: ['Pozzo', 'Ti porta in un’altra sezione. La mappa generale è nella pausa.'],
+        well: ['Sorgente termale', 'Fermati sopra per scaldarti e ripararti. Si ricarica lentamente.'],
+        console: ['Console della mappa', 'Carica la mappa della sezione e mostra anche le macchine.'],
+        bee: ['Ape', 'Un’aiutante pacifica. Ogni tanto attiva la console di servizio.'],
+        service: ['Console di servizio', 'Finché brilla ti dà un vantaggio e ti mostra per 45 secondi tutte le macchine della sezione.'],
+        snail: ['Lumaca', 'Anche lei è pacifica. Vicino a lei ti scaldi e guarisci.'],
+      },
+    },
+    danger: {
+      title: 'Pericoli',
+      entries: {
+        plate: ['Scariche', 'Alcune piastre si scaricano a ritmo e si illuminano per avvisarti. Colpiscono anche le macchine che ti inseguono.'],
+        rift: ['Fenditure', 'Le fenditure scintillanti ti spostano in un altro punto della sezione.'],
+        web: ['Reti', 'Il ragno ti rallenta con le sue reti.'],
+        cloak: ['Mimetismo', 'Il geco è quasi invisibile finché non ti avvicini.'],
+        wind: ['Area rossa', 'Bisonte e mammut prendono prima la rincorsa. Esci dall’area rossa prima che colpiscano.'],
+      },
+    },
+    boss: {
+      title: 'Unità di comando',
+      entries: {
+        seal: ['Sigillata', 'In tre sezioni c’è un boss. Il suo sigillo dimezza i tuoi danni e impedisce di agganciarlo.'],
+        gate: ['Camera del nucleo', 'La porta si apre solo per il corpo raffigurato sul sigillo. Conquista una macchina così e vai lì.'],
+        core: ['Console del nucleo', 'Rompe il sigillo, indebolisce e paralizza il boss e ti mostra tutte le macchine per 45 secondi.'],
+      },
+    },
+    items: { title: 'Oggetti', intro: 'Puoi portarne fino a tre, ognuno vale una sola volta. Le macchine distrutte a volte ne lasciano cadere. Le cariche si contano a parte.' },
   },
   guide: {
     title: 'Guida alle macchine', intro: 'I rombi indicano il livello da 1 a 10, ogni mezzo rombo vale un livello. Più è alto, più duro è il duello. Nel gioco appaiono sotto ogni macchina. Il colore fa il confronto con il tuo corpo attuale: verde più debole, giallo simile, rosso più forte.',

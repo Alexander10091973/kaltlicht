@@ -5,21 +5,73 @@ export default {
     back: 'Back', pause: 'Paused', quit: 'Quit to title', music: 'Music', sfx: 'Sounds', on: 'on', off: 'off', best: 'Best score: {score}',
     overwrite: 'This replaces your saved run. Tap again to confirm.',
   },
+  // Hilfe: Thema -> Titel und Einträge [Stichwort, Text]. Die Bilder dazu stehen in src/help.js.
   help: {
-    story: 'Kaltgrund is a geothermal plant deep in the ice. Since the great cold, its machines treat anything warm as a fault. You are Moth, a small maintenance light.',
-    goal: 'Shut down every machine in all twelve sections. The warm light returns to each section you clear.',
-    couple: 'On your own you are weak. "Couple" makes you leap at a machine. Win the Emberfield duel and its body is yours.',
-    heat: 'Borrowed bodies cool down. Thermal springs warm and repair you. Inside a borrowed body, machines only notice you up close or when you shoot.',
-    duel: 'Emberfield: take turns placing crystals. Stronger ones flip weaker neighbours. Whoever holds more cells at the end wins.',
-    strength: 'Diamonds below machines show their level. All values are in the machine guide in the menu.',
-    charge: 'Charges: collect up to three of the pink hexagons. In a duel, one charge swaps all three crystals or raises the selected one by 1. Keyboard: Q swaps, E upgrades.',
-    items: 'Items: you can carry up to three. Tap the icon to use one, each works once. Destroyed machines sometimes drop them.',
-    service: 'Service consoles: the bee activates them from time to time. While they glow you can claim an advantage there and see every machine in the section for 45 seconds. The core console shows them too.',
-    hazards: 'Careful: floor plates discharge in rhythm and light up as a warning. Shimmering rifts in the floor move you somewhere else.',
-    boss: 'Command units: a boss guards three of the sections. You can only couple with it and damage it fully after using the core console. Its chamber opens only for the body shown on the seal.',
-    sparks: 'Spare sparks: when Moth goes out, a spark relights it. You start with two and earn one for every three sections cleared.',
-    touch: 'Touch: drag on the left to move, use the buttons on the right.',
-    keys: 'Keyboard: WASD or arrows, Space shoots, E couples, F uses shafts and consoles, 1 to 3 use items, M toggles all audio, P pauses. The mouse aims. Gamepads work too.',
+    goal: {
+      title: 'The basics',
+      entries: {
+        story: ['The situation', 'Kaltgrund is a geothermal plant deep in the ice. Since the great cold, its machines treat anything warm as a fault.'],
+        aim: ['Your goal', 'Shut down every hostile machine in all twelve sections. The warm light returns to each section you clear.'],
+        sparks: ['Spare sparks ✦', 'When Moth goes out, a spark relights it. You start with two and earn one for every three sections cleared.'],
+        save: ['Saving', 'The game saves by itself, for example when you pause or change sections.'],
+      },
+    },
+    controls: {
+      title: 'Controls',
+      entries: {
+        touch: ['Touch', 'Drag on the left: move. Fire: shoot, aims by itself. Couple: leap at a machine. Tap an item: use it. The yellow button appears at shafts and consoles.'],
+        keys: ['Keyboard and mouse', 'WASD or arrows: move. Space or mouse button: shoot. E: couple. F: use. 1 to 3: items. P: pause. M: audio. In a duel: Q swaps, E upgrades.'],
+        pad: ['Gamepad', 'Left stick: move. A or right stick: shoot. X: couple. B: use. Y: first item. In a duel: A places, X swaps, Y upgrades, LB and RB select.'],
+      },
+    },
+    body: {
+      title: 'Taking over bodies',
+      entries: {
+        couple: ['Coupling', 'On your own you are weak. Leap at a machine and win the duel, and its body is yours, weapon and ability included.'],
+        heat: ['Heat', 'Borrowed bodies cool down, as the orange bar shows. When it is empty you are Moth again. Thermal springs give you heat.'],
+        hide: ['Disguise', 'Inside a borrowed body, machines only notice you up close or when you shoot.'],
+        level: ['Level', 'The diamonds below a machine show its level, each half counts as one. Green is weaker than you, yellow similar, red stronger.'],
+      },
+    },
+    duel: {
+      title: 'The duel: Emberfield',
+      entries: {
+        rule: ['How it works', 'You take turns placing crystals of strength 1 to 3. Stronger ones flip weaker neighbours to their side. Whoever holds more cells at the end wins.'],
+        time: ['Move timer', 'You have eight seconds per move. After that a crystal is placed for you at random.'],
+        charge: ['Charges', 'One charge swaps all three crystals or raises the selected one by 1. You can carry up to three. Save them for strong opponents.'],
+        lose: ['Lost?', 'A borrowed body is destroyed. Moth itself loses part of its health.'],
+      },
+    },
+    places: {
+      title: 'Places and helpers',
+      entries: {
+        shaft: ['Shaft', 'Takes you to another section. The pause screen shows the plan.'],
+        well: ['Thermal spring', 'Stand on it to warm up and repair. It slowly refills.'],
+        console: ['Map console', 'Loads the map of the section and shows its machines on it.'],
+        bee: ['Bee', 'A peaceful helper. It activates the service console from time to time.'],
+        service: ['Service console', 'While it glows you get an advantage there and see every machine in the section for 45 seconds.'],
+        snail: ['Snail', 'Peaceful too. Staying close to it warms and heals you.'],
+      },
+    },
+    danger: {
+      title: 'Dangers',
+      entries: {
+        plate: ['Discharges', 'Floor plates discharge in rhythm and light up as a warning. Machines chasing you get hit too.'],
+        rift: ['Rifts', 'Shimmering rifts move you to another spot in the section.'],
+        web: ['Webs', 'The spider slows you down with its webs.'],
+        cloak: ['Cloaking', 'The gecko is almost invisible until you get close.'],
+        wind: ['Red area', 'Bison and mammoth wind up first. Leave the red area before they strike.'],
+      },
+    },
+    boss: {
+      title: 'Command units',
+      entries: {
+        seal: ['Sealed', 'A boss guards three of the sections. Its seal halves your damage and prevents coupling.'],
+        gate: ['Core chamber', 'Its door opens only for the body shown on the seal. Take over such a machine and go there.'],
+        core: ['Core console', 'It breaks the seal, weakens and paralyses the boss and shows you all machines for 45 seconds.'],
+      },
+    },
+    items: { title: 'Items', intro: 'You can carry up to three, each works once. Destroyed machines sometimes drop them. Charges are counted separately.' },
   },
   guide: {
     title: 'Machine guide', intro: 'Diamonds show the level from 1 to 10, each half diamond is one level. The higher, the harder the duel. In the game they appear below each machine. The colour compares it with your current body: green weaker, yellow similar, red stronger.',
