@@ -1,7 +1,7 @@
 export default {
   label: 'English',
   menu: {
-    version: 'Version {v}',
+    version: 'Version {v}', settings: 'Settings', language: 'Language', sound: 'Sound',
     tagline: 'Bring the light back into the glacier', start: 'New game', resume: 'Continue', help: 'How to play',
     back: 'Back', pause: 'Paused', quit: 'Quit to title', music: 'Music', sfx: 'Sounds', on: 'on', off: 'off', best: 'Best score: {score}',
     overwrite: 'This replaces your saved run. Tap again to confirm.',

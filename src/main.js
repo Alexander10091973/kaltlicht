@@ -61,16 +61,22 @@ function showMenu(veil, ...nodes) {
   $('menu').append(...nodes);
 }
 
-function settingsRow(redraw) {
-  const row = el('div', { className: 'row' });
+/** Sprache und Ton. Neue Sprachen erscheinen hier von selbst. */
+function showSettings(back) {
+  const again = () => showSettings(back);
+  const list = el('div', { className: 'languages' });
   for (const { code, label } of languages()) {
-    const b = button(label, () => { setLanguage(code); labelHud(); redraw(); });
+    const b = button(label, () => { setLanguage(code); labelHud(); again(); });
     b.lang = code;
     b.setAttribute('aria-pressed', code === getLanguage());
-    row.append(b);
+    list.append(b);
   }
-  return row;
+  const sheet = el('div', { className: 'sheet' }, el('h2', { textContent: t('menu.settings') }));
+  sheet.append(el('h3', { textContent: t('menu.language') }), list, el('h3', { textContent: t('menu.sound') }), soundRow(again));
+  sheet.append(button(t('menu.back'), () => back(), true));
+  showMenu(true, sheet);
 }
+const settingsButton = (back) => button(`⚙\uFE0E ${t('menu.settings')}`, () => showSettings(back));
 function soundRow(redraw) {
   const row = el('div', { className: 'row' });
   for (const [key, on, set] of [['music', audio.musicOn, audio.setMusic], ['sfx', audio.sfxOn, audio.setSfx]]) {
@@ -121,8 +127,13 @@ function showTitle(confirm = false) {
   if (confirm) sheet.append(el('p', { className: 'note', textContent: t('menu.overwrite') }));
   const people = el('div', { className: 'row' });
   people.append(button(scores.current ? t('player.is', { name: scores.current }) : t('player.login'), () => showLogin(showTitle)), button(t('player.scores'), () => showScores()));
-  sheet.append(people, infoRow(showTitle), soundRow(showTitle), settingsRow(showTitle));
-  if (device === 'android' || update) sheet.append(el('div', { className: 'row install' }, button(update ? t('install.update', { v: update }) : t('install.button'), showInstall)));
+  const more = el('div', { className: 'row' }, settingsButton(showTitle));
+  if (device === 'android' || update) {
+    const install = button(update ? t('install.update', { v: update }) : t('install.button'), showInstall);
+    install.classList.add('install');
+    more.append(install);
+  }
+  sheet.append(people, infoRow(showTitle), more);
   const foot = el('p', { className: 'foot', textContent: `${best ? `${t('menu.best', { score: best })} · ` : ''}${versionText()}` });
   showMenu(false, sheet, foot);
   $('menu').className = 'title';
@@ -333,7 +344,7 @@ function showPause() {
   save();
   const sheet = el('div', { className: 'sheet' }, el('h2', { textContent: t('menu.pause') }));
   sheet.insertAdjacentHTML('beforeend', stationMap());
-  sheet.append(button(t('menu.resume'), resume, true), infoRow(showPause), soundRow(showPause), settingsRow(showPause), button(t('menu.quit'), () => showTitle()), el('p', { className: 'note', textContent: `${scores.current ? `${t('player.is', { name: scores.current })} · ` : ''}${versionText()}` }));
+  sheet.append(button(t('menu.resume'), resume, true), infoRow(showPause), soundRow(showPause), settingsButton(showPause), button(t('menu.quit'), () => showTitle()), el('p', { className: 'note', textContent: `${scores.current ? `${t('player.is', { name: scores.current })} · ` : ''}${versionText()}` }));
   showMenu(true, sheet);
 }
 function resume() {

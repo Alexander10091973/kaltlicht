@@ -1,7 +1,7 @@
 export default {
   label: 'Italiano',
   menu: {
-    version: 'Versione {v}',
+    version: 'Versione {v}', settings: 'Impostazioni', language: 'Lingua', sound: 'Audio',
     tagline: 'Riporta la luce nel ghiacciaio', start: 'Nuova partita', resume: 'Continua', help: 'Come si gioca',
     back: 'Indietro', pause: 'Pausa', quit: 'Torna al titolo', music: 'Musica', sfx: 'Suoni', on: 'sì', off: 'no', best: 'Record: {score}',
     overwrite: 'La partita salvata verrà sostituita. Tocca di nuovo per confermare.',

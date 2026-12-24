@@ -65,7 +65,7 @@ Neue Version: Nummer in `package.json` und `src/version.js` ändern, ein Test ve
 
 ## Eine Sprache hinzufügen
 
-1. `src/lang/en.js` kopieren, zum Beispiel nach `src/lang/fr.js`, und die Texte übersetzen. `{name}`, `{n}` usw. stehen lassen.
+1. `src/lang/en.js` kopieren, zum Beispiel nach `src/lang/es.js`, und die Texte übersetzen. `{name}`, `{n}` usw. stehen lassen.
 2. In `src/lang/index.js` importieren und in `LANGUAGES` eintragen.
 
 Der Knopf im Menü erscheint von selbst, und `npm test` meldet fehlende Texte.

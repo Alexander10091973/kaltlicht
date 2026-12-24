@@ -98,10 +98,10 @@ function entry([term, words], paint) {
   return node('li', '', pic, body);
 }
 
-/** Steuerung: Jeder Satz der Form "Taste: Wirkung." wird eine eigene Zeile. */
+/** Steuerung: Jeder Satz der Form "Taste: Wirkung." wird eine eigene Zeile, auch mit chinesischen Satzzeichen. */
 function keyTable([term, words]) {
-  const rows = words.split('. ').map((line) => {
-    const [key, action] = line.replace(/\.$/, '').split(': ');
+  const rows = words.split(/\. |。(?=.)/).map((line) => {
+    const [key, action] = line.replace(/[.。]$/, '').split(/: |：/);
     return action ? node('div', 'key', node('span', '', key), node('span', '', action)) : node('p', 'note', line);
   });
   return node('li', 'plain', node('div', '', node('strong', '', term), ...rows));

@@ -1,7 +1,7 @@
 export default {
   label: 'Deutsch',
   menu: {
-    version: 'Version {v}',
+    version: 'Version {v}', settings: 'Einstellungen', language: 'Sprache', sound: 'Ton',
     tagline: 'Bring das Licht zurück in den Gletscher', start: 'Neues Spiel', resume: 'Weiterspielen', help: 'Anleitung',
     back: 'Zurück', pause: 'Pause', quit: 'Zum Titel', music: 'Musik', sfx: 'Geräusche', on: 'an', off: 'aus', best: 'Bestwert: {score}',
     overwrite: 'Der gespeicherte Lauf wird ersetzt. Zum Bestätigen noch einmal tippen.',
