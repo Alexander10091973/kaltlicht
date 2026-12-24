@@ -91,21 +91,39 @@ function infoRow(back) {
   return row;
 }
 
+/** Schriftzug als Bild: Browser mit erzwungenem Dunkelmodus färben CSS-Verläufe um, Bilder nicht. */
+function wordmark(text) {
+  const cv = document.createElement('canvas'), h1 = el('h1', {}, cv), g = cv.getContext('2d'), px = 168, gap = -0.03 * px;
+  h1.setAttribute('aria-label', text);
+  const font = `800 ${px}px ${getComputedStyle(document.body).fontFamily}`;
+  g.font = font;
+  const width = Math.ceil(g.measureText(text).width + gap * (text.length - 1));
+  cv.width = width; cv.height = Math.round(px * 1.2);
+  cv.style.width = `${width / px}em`;
+  g.font = font; g.textBaseline = 'alphabetic';
+  const fill = g.createLinearGradient(0, 0, width, 0);
+  fill.addColorStop(0.2, '#8fd8ee'); fill.addColorStop(0.55, '#fff3da'); fill.addColorStop(1, '#ffb24a');
+  g.fillStyle = fill;
+  for (let i = 0; i < text.length; i++) g.fillText(text[i], g.measureText(text.slice(0, i + 1)).width - g.measureText(text[i]).width + gap * i, px * 0.92);
+  return h1;
+}
+
 function showTitle(confirm = false) {
   mode = 'title'; game = null; duelView = null;
   $('message').className = ''; messageTimer = 0;
   $('hud').hidden = true;
   audio.music('title');
   const stored = scores.loadGame(), save = stored?.version === SAVE_VERSION ? stored : null, best = scores.best(scores.current);
-  const sheet = el('div', { className: 'sheet' }, el('h1', { textContent: 'Kaltlicht' }), el('p', { className: 'tag', textContent: t('menu.tagline') }));
+  const sheet = el('div', { className: 'sheet' }, wordmark('Kaltlicht'), el('p', { className: 'tag', textContent: t('menu.tagline') }));
   if (save) sheet.append(button(t('menu.resume'), () => start(save), true));
   sheet.append(button(t('menu.start'), () => (save && !confirm ? showTitle(true) : startFresh(save)), !save));
   if (confirm) sheet.append(el('p', { className: 'note', textContent: t('menu.overwrite') }));
   const people = el('div', { className: 'row' });
   people.append(button(scores.current ? t('player.is', { name: scores.current }) : t('player.login'), () => showLogin(showTitle)), button(t('player.scores'), () => showScores()));
   sheet.append(people, infoRow(showTitle), soundRow(showTitle), settingsRow(showTitle));
-  sheet.append(el('p', { className: 'note plate', textContent: `${best ? `${t('menu.best', { score: best })} · ` : ''}${versionText()}` }));
-  showMenu(false, sheet);
+  const foot = el('p', { className: 'foot', textContent: `${best ? `${t('menu.best', { score: best })} · ` : ''}${versionText()}` });
+  showMenu(false, sheet, foot);
+  $('menu').className = 'title';
 }
 
 const versionText = () => t('menu.version', { v: VERSION });
