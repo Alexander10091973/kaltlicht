@@ -49,6 +49,16 @@ export default {
       error: 'GitHub gave an unexpected answer.',
     },
   },
+  install: {
+    button: 'Install app',
+    update: 'Get new version {v}',
+    download: 'Download app',
+    load: 'Tap “Download app” below. If the browser warns you, choose “Download anyway”.',
+    open: 'Open the downloaded file “kaltlicht.apk”.',
+    allow: 'If Android asks about “unknown apps”: allow it in the settings, go back and tap “Install”.',
+    keeps: 'The new version replaces the old one. Names, results and saved games are kept.',
+    separate: 'The app keeps its own lists and saved games. For the shared list, enter the token there once more.',
+  },
   // Hilfe: Thema -> Titel und Einträge [Stichwort, Text]. Die Bilder dazu stehen in src/help.js.
   help: {
     goal: {

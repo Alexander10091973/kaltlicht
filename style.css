@@ -53,6 +53,9 @@ p { margin: 0; text-wrap: pretty; }
 .row button { flex: 1; min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: #0c2832ee; font-size: 15px; }
 .row button[aria-pressed=true] { border-color: var(--ember); color: var(--ember); }
 .note { color: var(--dim); font-size: 14px; }
+.row.install button { border-color: var(--ice); }
+.steps { margin: 0; padding-left: 1.4em; text-align: left; display: grid; gap: 8px; }
+.sheet > a.main { display: grid; place-items: center; min-height: 52px; border-radius: 14px; background: var(--ember); color: #251402; font-weight: 700; text-decoration: none; touch-action: manipulation; }
 .login { display: grid; gap: 10px; text-align: left; }
 .login label { font-weight: 600; }
 .login input { width: 100%; min-height: 52px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--ice); background: #041015; color: var(--ink); font: inherit; font-size: 18px; user-select: text; -webkit-user-select: text; }

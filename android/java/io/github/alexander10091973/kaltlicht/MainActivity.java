@@ -1,6 +1,7 @@
 package io.github.alexander10091973.kaltlicht;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -19,6 +20,7 @@ import java.util.Collections;
 public class MainActivity extends Activity {
     // ES-Module und localStorage brauchen eine https-Herkunft; alle Anfragen werden lokal beantwortet.
     private static final String HOST = "kaltlicht.invalid";
+    private static final String UPDATE_URL = "https://alexander10091973.github.io/kaltlicht/package.json";
     private WebView web;
 
     @Override
@@ -45,7 +47,11 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if (HOST.equals(request.getUrl().getHost())) return false;
-                startActivity(new Intent(Intent.ACTION_VIEW, request.getUrl()));
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, request.getUrl())); // etwa der APK-Download im Browser
+                } catch (ActivityNotFoundException noBrowser) {
+                    // ohne Browser bleibt das Spiel einfach offen
+                }
                 return true;
             }
         });
@@ -53,9 +59,9 @@ public class MainActivity extends Activity {
         web.loadUrl("https://" + HOST + "/index.html");
     }
 
-    /** Liefert die Spieldateien aus der APK. Nach außen darf nur die Bestenliste (GitHub-API). */
+    /** Liefert die Spieldateien aus der APK. Nach außen dürfen nur Bestenliste (GitHub-API) und Versionsabfrage. */
     private WebResourceResponse serve(Uri url) {
-        if ("https".equals(url.getScheme()) && "api.github.com".equals(url.getHost())) return null;
+        if ("https".equals(url.getScheme()) && ("api.github.com".equals(url.getHost()) || UPDATE_URL.equals(url.toString()))) return null;
         String path = url.getPath() == null ? "" : url.getPath().substring(1);
         if (HOST.equals(url.getHost())) {
             try {

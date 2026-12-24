@@ -70,10 +70,15 @@ Neue Version: Nummer in `package.json` und `src/version.js` ändern, ein Test ve
 
 Der Knopf im Menü erscheint von selbst, und `npm test` meldet fehlende Texte.
 
+## App installieren
+
+Auf Android im Titelbild der [Browser-Version](https://alexander10091973.github.io/kaltlicht/) auf **App installieren** tippen.
+Die App meldet dort selbst, wenn es eine neuere Version gibt. Die APK dafür liegt in `downloads/`.
+
 ## Android-APK bauen
 
 ```
-ANDROID_HOME=/pfad/zum/sdk android/build.sh     # erzeugt dist/kaltlicht.apk
+ANDROID_HOME=/pfad/zum/sdk android/build.sh     # erzeugt dist/kaltlicht.apk, mit eigenem KEYSTORE auch downloads/kaltlicht.apk
 ```
 
 Benötigt werden JDK 17 und die SDK-Pakete `platforms;android-35` und `build-tools;35.0.0`. Für Updates muss

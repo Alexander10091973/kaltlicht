@@ -49,6 +49,16 @@ export default {
       error: 'GitHub hat unerwartet geantwortet.',
     },
   },
+  install: {
+    button: 'App installieren',
+    update: 'Neue Version {v} laden',
+    download: 'App herunterladen',
+    load: 'Unten auf „App herunterladen“ tippen. Falls der Browser warnt: „Trotzdem herunterladen“.',
+    open: 'Die geladene Datei „kaltlicht.apk“ öffnen.',
+    allow: 'Fragt Android nach „unbekannten Apps“: in den Einstellungen erlauben, zurückgehen und „Installieren“ tippen.',
+    keeps: 'Die neue Version kommt über die alte. Namen, Ergebnisse und Spielstände bleiben erhalten.',
+    separate: 'Die App führt eigene Listen und Spielstände. Für die gemeinsame Liste trägst du den Token dort noch einmal ein.',
+  },
   // Hilfe: Thema -> Titel und Einträge [Stichwort, Text]. Die Bilder dazu stehen in src/help.js.
   help: {
     goal: {

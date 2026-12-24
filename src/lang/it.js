@@ -49,6 +49,16 @@ export default {
       error: 'GitHub ha dato una risposta inattesa.',
     },
   },
+  install: {
+    button: 'Installa l’app',
+    update: 'Scarica la versione {v}',
+    download: 'Scarica l’app',
+    load: 'Tocca «Scarica l’app» qui sotto. Se il browser avvisa, scegli «Scarica comunque».',
+    open: 'Apri il file scaricato «kaltlicht.apk».',
+    allow: 'Se Android chiede delle «app sconosciute»: consenti nelle impostazioni, torna indietro e tocca «Installa».',
+    keeps: 'La nuova versione sostituisce la vecchia. Nomi, risultati e partite restano.',
+    separate: 'L’app ha elenchi e partite propri. Per la classifica comune inserisci lì di nuovo il token.',
+  },
   // Hilfe: Thema -> Titel und Einträge [Stichwort, Text]. Die Bilder dazu stehen in src/help.js.
   help: {
     goal: {
