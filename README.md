@@ -46,6 +46,13 @@ npm test         # Tests, darunter ein Bot, der ganze Läufe spielt
 
 Mit GitHub Pages (Settings → Pages → Branch `main`) läuft das Spiel direkt im Browser.
 
+## Namen und Bestenliste
+
+Wer sich mit einem Benutzernamen anmeldet, bekommt einen eigenen Spielstand. Bestenliste und Historie liegen im
+Speicher des Geräts (`src/scores.js`), es gibt weder Konto noch Server.
+
+Neue Version: Nummer in `package.json` und `src/version.js` ändern, ein Test vergleicht beide.
+
 ## Eine Sprache hinzufügen
 
 1. `src/lang/en.js` kopieren, zum Beispiel nach `src/lang/fr.js`, und die Texte übersetzen. `{name}`, `{n}` usw. stehen lassen.

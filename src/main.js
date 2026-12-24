@@ -11,6 +11,8 @@ import { createAudio } from './audio.js';
 import { drawRobot, buildFloor, drawTileFx, drawShot, drawTitleScene, drawHazard, drawItem, drawShield, drawDecoy } from './art.js';
 import { buildHelp, drawRift, drawGate } from './help.js';
 import { diamonds, compare, ratings, values } from './strength.js';
+import { createScores, MAX_NAME } from './scores.js';
+import { VERSION } from './version.js';
 import { t, initLanguage, setLanguage, getLanguage, languages } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
@@ -20,11 +22,7 @@ const input = new Input(canvas, { fire: $('fire'), couple: $('couple'), use: $('
 const itemButtons = [...$('items').children];
 input.bindItems(itemButtons);
 const STEP = 1 / 60;
-const SAVE = 'kaltlicht.save', BEST = 'kaltlicht.best';
-const store = {
-  get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } },
-  set(key, value) { try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value)); } catch { /* Speicher gesperrt */ } },
-};
+const scores = createScores();
 
 let W = 0, H = 0, dpr = 1, tile = 40;
 let mode = 'title'; // title | play | duel | pause | end
@@ -91,16 +89,90 @@ function infoRow(back) {
 
 function showTitle(confirm = false) {
   mode = 'title'; game = null; duelView = null;
+  $('message').className = ''; messageTimer = 0;
   $('hud').hidden = true;
   audio.music('title');
-  const save = store.get(SAVE)?.version === SAVE_VERSION ? store.get(SAVE) : null, best = store.get(BEST);
+  const stored = scores.loadGame(), save = stored?.version === SAVE_VERSION ? stored : null, best = scores.best(scores.current);
   const sheet = el('div', { className: 'sheet' }, el('h1', { textContent: 'Kaltlicht' }), el('p', { className: 'tag', textContent: t('menu.tagline') }));
   if (save) sheet.append(button(t('menu.resume'), () => start(save), true));
-  sheet.append(button(t('menu.start'), () => (save && !confirm ? showTitle(true) : start(null)), !save));
+  sheet.append(button(t('menu.start'), () => (save && !confirm ? showTitle(true) : startFresh(save)), !save));
   if (confirm) sheet.append(el('p', { className: 'note', textContent: t('menu.overwrite') }));
-  sheet.append(infoRow(showTitle), soundRow(showTitle), settingsRow(showTitle));
-  if (best) sheet.append(el('p', { className: 'note', textContent: t('menu.best', { score: best }) }));
+  const people = el('div', { className: 'row' });
+  people.append(button(scores.current ? t('player.is', { name: scores.current }) : t('player.login'), () => showLogin(showTitle)), button(t('player.scores'), () => showScores()));
+  sheet.append(people, infoRow(showTitle), soundRow(showTitle), settingsRow(showTitle));
+  sheet.append(el('p', { className: 'note plate', textContent: `${best ? `${t('menu.best', { score: best })} · ` : ''}${versionText()}` }));
   showMenu(false, sheet);
+}
+
+const versionText = () => t('menu.version', { v: VERSION });
+
+/** Neue Partie; eine noch offene wird mit ihren Punkten in die Historie eingetragen. */
+function startFresh(open) {
+  const go = () => {
+    if (open?.score > 0) scores.add({ score: open.score, result: 'quit', cleared: open.levels.filter((l) => l.cleared).length });
+    scores.saveGame(null);
+    start(null);
+  };
+  if (scores.current || scores.players.length || open) go(); else showLogin(go, true);
+}
+
+/** Anmelden: Name eintippen oder einen bekannten antippen. first = vor der allerersten Partie. */
+function showLogin(next, first = false) {
+  const field = el('input', { type: 'text', maxLength: MAX_NAME, autocomplete: 'off', spellcheck: false, enterKeyHint: 'done', id: 'name' });
+  const label = el('label', { htmlFor: 'name', textContent: t('player.name') });
+  const form = el('form', { className: 'login' }, label, field, el('button', { type: 'submit', className: 'main', textContent: t('player.ok') }));
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    if (!scores.login(field.value)) { field.focus(); return; }
+    field.blur();
+    audio.play('ui');
+    next();
+  };
+  const sheet = el('div', { className: 'sheet' }, el('h2', { textContent: t('player.login') }), el('p', { textContent: t('player.about') }), form);
+  const known = scores.players.filter((p) => p !== scores.current);
+  if (known.length) {
+    const list = el('div', { className: 'names' });
+    for (const name of known) list.append(button(name, () => { scores.login(name); next(); }));
+    sheet.append(el('p', { className: 'note', textContent: t('player.known') }), list);
+  }
+  if (first) sheet.append(button(t('player.guest'), next));
+  else {
+    if (scores.current) sheet.append(button(t('player.logout'), () => { scores.logout(); next(); }));
+    sheet.append(button(t('menu.back'), () => next()));
+  }
+  showMenu(true, sheet);
+}
+
+/** Bestenliste und Historie. name filtert die Historie auf einen Spieler. */
+function showScores(tab = 'ranking', name = null) {
+  const sheet = el('div', { className: 'sheet wide' }, el('h2', { textContent: t('player.scores') }));
+  const tabs = el('div', { className: 'row' });
+  for (const id of ['ranking', 'history']) {
+    const b = button(t(`player.${id}`), () => showScores(id));
+    b.setAttribute('aria-pressed', id === tab);
+    tabs.append(b);
+  }
+  sheet.append(tabs);
+  const who = (n) => n || t('player.nobody'), points = (n) => n.toLocaleString(getLanguage());
+  const list = el('ol', { className: 'scores' });
+  if (tab === 'ranking') {
+    scores.ranking().forEach((r, i) => {
+      const row = button('', () => showScores('history', r.name));
+      row.append(el('b', { textContent: `${i + 1}.` }), el('span', {}, el('strong', { textContent: who(r.name) }), el('small', { textContent: t('player.games', { n: r.games, wins: r.wins }) })), el('b', { textContent: points(r.best) }));
+      list.append(el('li', { className: r.name === scores.current ? 'own' : '' }, row));
+    });
+  } else {
+    if (name !== null) sheet.append(button(t('player.all', { name: who(name) }), () => showScores('history')));
+    for (const r of scores.history(name)) {
+      const day = r.date ? new Date(r.date).toLocaleString(getLanguage(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      const facts = [day, t(`player.${r.result}`), r.cleared === null ? '' : t('player.sections', { n: r.cleared })].filter(Boolean).join(' · ');
+      list.append(el('li', { className: r.name === scores.current ? 'own' : '' }, el('div', {}, el('span', {}, el('strong', { textContent: who(r.name) }), el('small', { textContent: facts })), el('b', { textContent: points(r.score) }))));
+    }
+  }
+  sheet.append(list.children.length ? list : el('p', { textContent: t('player.empty') }));
+  sheet.append(el('p', { className: 'note', textContent: t('player.local') }), button(t('menu.back'), () => showTitle(), true));
+  showMenu(true, sheet);
+  $('menu').scrollTop = 0;
 }
 
 let helpOpen = 'goal'; // zuletzt aufgeklapptes Thema
@@ -177,7 +249,7 @@ function showPause() {
   save();
   const sheet = el('div', { className: 'sheet' }, el('h2', { textContent: t('menu.pause') }));
   sheet.insertAdjacentHTML('beforeend', stationMap());
-  sheet.append(button(t('menu.resume'), resume, true), infoRow(showPause), soundRow(showPause), settingsRow(showPause), button(t('menu.quit'), showTitle));
+  sheet.append(button(t('menu.resume'), resume, true), infoRow(showPause), soundRow(showPause), settingsRow(showPause), button(t('menu.quit'), () => showTitle()), el('p', { className: 'note', textContent: `${scores.current ? `${t('player.is', { name: scores.current })} · ` : ''}${versionText()}` }));
   showMenu(true, sheet);
 }
 function resume() {
@@ -187,12 +259,11 @@ function resume() {
 }
 
 function showEnd() {
-  const won = game.over === 'won', best = store.get(BEST) ?? 0, record = game.score > best;
-  if (record) store.set(BEST, game.score);
+  const won = game.over === 'won';
   const key = won ? 'win' : 'over';
   const sheet = el('div', { className: 'sheet' }, el('h2', { textContent: t(`end.${key}Title`) }), el('p', { textContent: t(`end.${key}Text`) }), el('p', { textContent: t('end.score', { score: game.score }) }));
   if (record) sheet.append(el('p', { className: 'note', textContent: t('end.record') }));
-  sheet.append(button(t('menu.start'), () => start(null), true), button(t('menu.quit'), showTitle));
+  sheet.append(button(t('menu.start'), () => start(null), true), button(t('player.scores'), () => showScores()), button(t('menu.quit'), () => showTitle()));
   $('hud').hidden = true;
   showMenu(true, sheet);
 }
@@ -209,7 +280,7 @@ function start(saved) {
   enterLevel();
   if (!saved) say(t('msg.hint1'), 4);
 }
-function save() { if (game && !game.over) store.set(SAVE, game.toSave()); }
+function save() { if (game && !game.over) scores.saveGame(game.toSave()); }
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) return;
   save();
@@ -284,7 +355,13 @@ function handle(e) {
 }
 let hint = 0;
 function hintLater() { if (game.levels.filter((l) => l.cleared).length === 1) hint = 4; }
-function finish() { audio.music('off'); store.set(SAVE, null); endTimer = 2.2; }
+let record = false; // brachte die letzte Partie einen neuen Bestwert?
+function finish() {
+  audio.music('off');
+  record = scores.add({ score: game.score, result: game.over, cleared: game.levels.filter((l) => l.cleared).length });
+  scores.saveGame(null);
+  endTimer = 2.2;
+}
 
 function openDuel(enemy) {
   const state = createDuel({ playerTier: ROBOTS[game.player.id].tier + (game.player.crystal ? 4 : 0), enemyTier: ROBOTS[enemy.id].tier, charges: game.player.charges, rng: makeRng((Math.random() * 2 ** 31) | 0) });
@@ -312,7 +389,7 @@ for (const e of ['pointerdown', 'keydown', 'touchend']) addEventListener(e, () =
 
 /** Zurück-Taste der Android-App: true = im Spiel verarbeitet. */
 window.kaltlichtBack = () => {
-  if (mode === 'title') { if (document.querySelector('h1')) return false; showTitle(); return true; }
+  if (mode === 'title' || mode === 'end') { if (document.querySelector('h1')) return false; showTitle(); return true; }
   if (mode === 'play' || mode === 'duel') { if (game.over) showTitle(); else showPause(); } else resume();
   return true;
 };

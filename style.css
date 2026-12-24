@@ -52,6 +52,23 @@ p { margin: 0; text-wrap: pretty; }
 .row button { flex: 1; min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: #0c2832ee; font-size: 15px; }
 .row button[aria-pressed=true] { border-color: var(--ember); color: var(--ember); }
 .note { color: var(--dim); font-size: 14px; }
+.login { display: grid; gap: 10px; text-align: left; }
+.login label { font-weight: 600; }
+.login input { width: 100%; min-height: 52px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--ice); background: #041015; color: var(--ink); font: inherit; font-size: 18px; user-select: text; -webkit-user-select: text; }
+.login input:focus { outline: 3px solid var(--ice); outline-offset: 2px; }
+.login button { min-height: 52px; border-radius: 14px; border: 0; background: var(--ember); color: #251402; font-weight: 700; }
+.names { display: flex; flex-wrap: wrap; justify-content: center; }
+.names button { min-height: 46px; margin: 4px; padding: 8px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); }
+.scores { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.scores li > * { width: 100%; display: flex; align-items: center; text-align: left; min-height: 56px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); }
+.scores .own > * { border-color: var(--ember); }
+.scores span { flex: 1; min-width: 0; margin-right: 10px; }
+.scores strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scores small { display: block; color: var(--dim); font-size: 13px; }
+.scores b { font-variant-numeric: tabular-nums; }
+.scores b:first-child { width: 2em; color: var(--ember); }
+.row button { min-width: 0; overflow-wrap: anywhere; }
+.plate { justify-self: center; padding: 4px 14px; border-radius: 999px; background: #041015cc; color: var(--ink); }
 .help { display: grid; gap: 8px; }
 .help details { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
 .help details[open] { border-color: var(--ember); }

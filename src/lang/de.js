@@ -1,9 +1,33 @@
 export default {
   label: 'Deutsch',
   menu: {
+    version: 'Version {v}',
     tagline: 'Bring das Licht zurück in den Gletscher', start: 'Neues Spiel', resume: 'Weiterspielen', help: 'Anleitung',
     back: 'Zurück', pause: 'Pause', quit: 'Zum Titel', music: 'Musik', sfx: 'Geräusche', on: 'an', off: 'aus', best: 'Bestwert: {score}',
     overwrite: 'Der gespeicherte Lauf wird ersetzt. Zum Bestätigen noch einmal tippen.',
+  },
+  player: {
+    login: 'Anmelden',
+    is: 'Spieler: {name}',
+    name: 'Benutzername',
+    ok: 'Los',
+    about: 'Unter deinem Namen werden Punkte und Spielstand auf diesem Gerät gespeichert. Ein Passwort brauchst du nicht.',
+    known: 'Schon einmal gespielt:',
+    guest: 'Ohne Namen spielen',
+    logout: 'Abmelden',
+    scores: 'Bestenliste',
+    ranking: 'Rangliste',
+    history: 'Historie',
+    nobody: 'Ohne Namen',
+    games: 'Partien: {n}, gewonnen: {wins}',
+    all: 'Nur {name} · alle zeigen',
+    won: 'gewonnen',
+    lost: 'verloren',
+    quit: 'abgebrochen',
+    old: 'früherer Bestwert',
+    sections: '{n} von 12 Sektionen',
+    empty: 'Noch keine beendete Partie.',
+    local: 'Die Listen gelten für dieses Gerät.',
   },
   // Hilfe: Thema -> Titel und Einträge [Stichwort, Text]. Die Bilder dazu stehen in src/help.js.
   help: {
@@ -13,7 +37,7 @@ export default {
         story: ['Die Lage', 'Kaltgrund ist ein Erdwärmekraftwerk tief im Eis. Seit dem Kälteeinbruch halten die Maschinen alles Warme für einen Fehler.'],
         aim: ['Dein Ziel', 'Schalte in allen zwölf Sektionen jede feindliche Maschine aus. Dann kehrt dort das warme Licht zurück.'],
         sparks: ['Ersatzfunken ✦', 'Erlischt Motte, zündet ein Funke sie neu. Du startest mit zwei und bekommst für je drei befreite Sektionen einen dazu.'],
-        save: ['Speichern', 'Das Spiel speichert von selbst, etwa bei Pause und Sektionswechsel.'],
+        save: ['Speichern', 'Das Spiel speichert von selbst, etwa bei Pause und Sektionswechsel. Jeder Benutzername hat seinen eigenen Spielstand.'],
       },
     },
     controls: {

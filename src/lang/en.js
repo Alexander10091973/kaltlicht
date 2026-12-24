@@ -1,9 +1,33 @@
 export default {
   label: 'English',
   menu: {
+    version: 'Version {v}',
     tagline: 'Bring the light back into the glacier', start: 'New game', resume: 'Continue', help: 'How to play',
     back: 'Back', pause: 'Paused', quit: 'Quit to title', music: 'Music', sfx: 'Sounds', on: 'on', off: 'off', best: 'Best score: {score}',
     overwrite: 'This replaces your saved run. Tap again to confirm.',
+  },
+  player: {
+    login: 'Log in',
+    is: 'Player: {name}',
+    name: 'User name',
+    ok: 'Go',
+    about: 'Your scores and saved game are kept on this device under your name. No password needed.',
+    known: 'Played before:',
+    guest: 'Play without a name',
+    logout: 'Log out',
+    scores: 'High scores',
+    ranking: 'Ranking',
+    history: 'History',
+    nobody: 'No name',
+    games: 'Games: {n}, won: {wins}',
+    all: 'Only {name} · show all',
+    won: 'won',
+    lost: 'lost',
+    quit: 'abandoned',
+    old: 'earlier best score',
+    sections: '{n} of 12 sections',
+    empty: 'No finished game yet.',
+    local: 'These lists are for this device.',
   },
   // Hilfe: Thema -> Titel und Einträge [Stichwort, Text]. Die Bilder dazu stehen in src/help.js.
   help: {
@@ -13,7 +37,7 @@ export default {
         story: ['The situation', 'Kaltgrund is a geothermal plant deep in the ice. Since the great cold, its machines treat anything warm as a fault.'],
         aim: ['Your goal', 'Shut down every hostile machine in all twelve sections. The warm light returns to each section you clear.'],
         sparks: ['Spare sparks ✦', 'When Moth goes out, a spark relights it. You start with two and earn one for every three sections cleared.'],
-        save: ['Saving', 'The game saves by itself, for example when you pause or change sections.'],
+        save: ['Saving', 'The game saves by itself, for example when you pause or change sections. Each user name has its own saved game.'],
       },
     },
     controls: {

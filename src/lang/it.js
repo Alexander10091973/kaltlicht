@@ -1,9 +1,33 @@
 export default {
   label: 'Italiano',
   menu: {
+    version: 'Versione {v}',
     tagline: 'Riporta la luce nel ghiacciaio', start: 'Nuova partita', resume: 'Continua', help: 'Come si gioca',
     back: 'Indietro', pause: 'Pausa', quit: 'Torna al titolo', music: 'Musica', sfx: 'Suoni', on: 'sì', off: 'no', best: 'Record: {score}',
     overwrite: 'La partita salvata verrà sostituita. Tocca di nuovo per confermare.',
+  },
+  player: {
+    login: 'Accedi',
+    is: 'Giocatore: {name}',
+    name: 'Nome utente',
+    ok: 'Via',
+    about: 'Punti e partita vengono salvati su questo dispositivo con il tuo nome. Non serve una password.',
+    known: 'Hanno già giocato:',
+    guest: 'Gioca senza nome',
+    logout: 'Esci',
+    scores: 'Punteggi',
+    ranking: 'Classifica',
+    history: 'Cronologia',
+    nobody: 'Senza nome',
+    games: 'Partite: {n}, vinte: {wins}',
+    all: 'Solo {name} · mostra tutti',
+    won: 'vinta',
+    lost: 'persa',
+    quit: 'interrotta',
+    old: 'record precedente',
+    sections: '{n} sezioni su 12',
+    empty: 'Ancora nessuna partita conclusa.',
+    local: 'Gli elenchi valgono per questo dispositivo.',
   },
   // Hilfe: Thema -> Titel und Einträge [Stichwort, Text]. Die Bilder dazu stehen in src/help.js.
   help: {
@@ -13,7 +37,7 @@ export default {
         story: ['La situazione', 'Kaltgrund è una centrale geotermica nel cuore del ghiaccio. Dopo la grande gelata le macchine considerano un guasto tutto ciò che è caldo.'],
         aim: ['Il tuo obiettivo', 'Spegni tutte le macchine ostili nelle dodici sezioni. In ogni sezione liberata torna la luce calda.'],
         sparks: ['Scintille di riserva ✦', 'Quando Falena si spegne, una scintilla la riaccende. Parti con due e ne ottieni una ogni tre sezioni liberate.'],
-        save: ['Salvataggio', 'Il gioco salva da solo, per esempio in pausa e quando cambi sezione.'],
+        save: ['Salvataggio', 'Il gioco salva da solo, per esempio in pausa e quando cambi sezione. Ogni nome utente ha la propria partita.'],
       },
     },
     controls: {

@@ -14,6 +14,7 @@ export class Input {
     this.touched = false;
 
     addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return; // Namenseingabe
       if (e.target.closest?.('button') && (e.code === 'Enter' || e.code === 'Space')) return;
       if (DIRS[e.code] || e.code === 'Space') e.preventDefault();
       if (!e.repeat && PULSES[e.code]) this.pulses.add(PULSES[e.code]);
