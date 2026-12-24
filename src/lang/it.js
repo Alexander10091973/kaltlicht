@@ -29,6 +29,26 @@ export default {
     empty: 'Ancora nessuna partita conclusa.',
     local: 'Gli elenchi valgono per questo dispositivo.',
   },
+  online: {
+    title: 'Classifica online',
+    loading: 'Carico la classifica comune …',
+    synced: 'Classifica comune, ore {time}.',
+    waiting: 'Ancora da caricare: {n}',
+    about: 'Con un token GitHub questo dispositivo partecipa alla classifica comune. Vengono aggiunte anche le partite precedenti con un nome. Il token resta su questo dispositivo.',
+    token: 'Token GitHub',
+    connect: 'Collega',
+    checking: 'Controllo il collegamento …',
+    connected: 'Questo dispositivo è collegato. I risultati sono in {repo}.',
+    disconnect: 'Scollega',
+    errors: {
+      offline: 'Nessun collegamento a GitHub.',
+      token: 'Il token non è valido o è scaduto.',
+      denied: 'Il token non può scrivere qui. Serve «Contents: Read and write».',
+      missing: 'Il token non ha accesso al repository dei risultati.',
+      limit: 'GitHub non accetta richieste in questo momento. Riprova più tardi.',
+      error: 'GitHub ha dato una risposta inattesa.',
+    },
+  },
   // Hilfe: Thema -> Titel und Einträge [Stichwort, Text]. Die Bilder dazu stehen in src/help.js.
   help: {
     goal: {

@@ -29,6 +29,26 @@ export default {
     empty: 'Noch keine beendete Partie.',
     local: 'Die Listen gelten für dieses Gerät.',
   },
+  online: {
+    title: 'Online-Liste',
+    loading: 'Gemeinsame Liste wird geladen …',
+    synced: 'Gemeinsame Liste, Stand {time} Uhr.',
+    waiting: 'Noch nicht hochgeladen: {n}',
+    about: 'Mit einem GitHub-Token zählt dieses Gerät zur gemeinsamen Bestenliste. Bisherige Partien mit Namen werden nachgetragen. Der Token bleibt auf diesem Gerät.',
+    token: 'GitHub-Token',
+    connect: 'Verbinden',
+    checking: 'Verbindung wird geprüft …',
+    connected: 'Dieses Gerät ist verbunden. Ergebnisse liegen in {repo}.',
+    disconnect: 'Verbindung trennen',
+    errors: {
+      offline: 'Keine Verbindung zu GitHub.',
+      token: 'Der Token ist ungültig oder abgelaufen.',
+      denied: 'Der Token darf hier nicht schreiben. Er braucht „Contents: Read and write“.',
+      missing: 'Der Token hat keinen Zugriff auf das Ergebnis-Repo.',
+      limit: 'GitHub nimmt gerade keine Anfragen an. Versuch es später noch einmal.',
+      error: 'GitHub hat unerwartet geantwortet.',
+    },
+  },
   // Hilfe: Thema -> Titel und Einträge [Stichwort, Text]. Die Bilder dazu stehen in src/help.js.
   help: {
     goal: {

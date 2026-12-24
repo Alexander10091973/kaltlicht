@@ -53,7 +53,9 @@ public class MainActivity extends Activity {
         web.loadUrl("https://" + HOST + "/index.html");
     }
 
+    /** Liefert die Spieldateien aus der APK. Nach außen darf nur die Bestenliste (GitHub-API). */
     private WebResourceResponse serve(Uri url) {
+        if ("https".equals(url.getScheme()) && "api.github.com".equals(url.getHost())) return null;
         String path = url.getPath() == null ? "" : url.getPath().substring(1);
         if (HOST.equals(url.getHost())) {
             try {

@@ -29,6 +29,26 @@ export default {
     empty: 'No finished game yet.',
     local: 'These lists are for this device.',
   },
+  online: {
+    title: 'Online list',
+    loading: 'Loading the shared list …',
+    synced: 'Shared list, as of {time}.',
+    waiting: 'Not uploaded yet: {n}',
+    about: 'With a GitHub token this device joins the shared high scores. Earlier games with a name are added too. The token stays on this device.',
+    token: 'GitHub token',
+    connect: 'Connect',
+    checking: 'Checking the connection …',
+    connected: 'This device is connected. Results are kept in {repo}.',
+    disconnect: 'Disconnect',
+    errors: {
+      offline: 'No connection to GitHub.',
+      token: 'The token is invalid or has expired.',
+      denied: 'The token may not write here. It needs “Contents: Read and write”.',
+      missing: 'The token has no access to the results repository.',
+      limit: 'GitHub is not taking requests right now. Try again later.',
+      error: 'GitHub gave an unexpected answer.',
+    },
+  },
   // Hilfe: Thema -> Titel und Einträge [Stichwort, Text]. Die Bilder dazu stehen in src/help.js.
   help: {
     goal: {

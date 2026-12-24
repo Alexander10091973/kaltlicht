@@ -49,7 +49,17 @@ Mit GitHub Pages (Settings → Pages → Branch `main`) läuft das Spiel direkt 
 ## Namen und Bestenliste
 
 Wer sich mit einem Benutzernamen anmeldet, bekommt einen eigenen Spielstand. Bestenliste und Historie liegen im
-Speicher des Geräts (`src/scores.js`), es gibt weder Konto noch Server.
+Speicher des Geräts (`src/scores.js`).
+
+Mit einem GitHub-Token zählt ein Gerät zur gemeinsamen Liste (`src/online.js`). Die Ergebnisse liegen dann zusätzlich im
+privaten Repo `kaltlicht-ergebnisse`, eine Datei pro Monat. Einrichten:
+
+1. [Token anlegen](https://github.com/settings/personal-access-tokens/new?name=Kaltlicht&description=Bestenliste&contents=write)
+   mit *Only select repositories* → `kaltlicht-ergebnisse` und *Contents: Read and write*.
+2. Im Spiel unter **Bestenliste → Online-Liste** einfügen und verbinden.
+
+Der Token wird nur auf dem Gerät gespeichert und gehört nie in den Quelltext: Webseite und APK sind öffentlich lesbar.
+Wer ihn hat, kann alle Ergebnisse lesen, ändern und löschen.
 
 Neue Version: Nummer in `package.json` und `src/version.js` ändern, ein Test vergleicht beide.
 

@@ -11,7 +11,8 @@ import { createAudio } from './audio.js';
 import { drawRobot, buildFloor, drawTileFx, drawShot, drawTitleScene, drawHazard, drawItem, drawShield, drawDecoy } from './art.js';
 import { buildHelp, drawRift, drawGate } from './help.js';
 import { diamonds, compare, ratings, values } from './strength.js';
-import { createScores, MAX_NAME } from './scores.js';
+import { createScores, safeStorage, MAX_NAME } from './scores.js';
+import { createOnline, REPO } from './online.js';
 import { VERSION } from './version.js';
 import { t, initLanguage, setLanguage, getLanguage, languages } from './i18n.js';
 
@@ -22,7 +23,10 @@ const input = new Input(canvas, { fire: $('fire'), couple: $('couple'), use: $('
 const itemButtons = [...$('items').children];
 input.bindItems(itemButtons);
 const STEP = 1 / 60;
-const scores = createScores();
+const storage = safeStorage(), scores = createScores(storage), online = createOnline(scores, storage);
+let onlineError = ''; // Code des letzten fehlgeschlagenen Abgleichs
+/** Gleicht im Hintergrund ab. Wirft nie; ohne Netz bleiben Partien vorgemerkt. */
+const syncOnline = () => online.sync().then(() => { onlineError = ''; }, (err) => { onlineError = err.code || 'error'; });
 
 let W = 0, H = 0, dpr = 1, tile = 40;
 let mode = 'title'; // title | play | duel | pause | end
@@ -106,6 +110,8 @@ function showTitle(confirm = false) {
 
 const versionText = () => t('menu.version', { v: VERSION });
 
+const isMe = (name) => name.toLowerCase() === scores.current.toLowerCase();
+let listView = null; // zuletzt gezeigtes Blatt der Bestenliste
 /** Neue Partie; eine noch offene wird mit ihren Punkten in die Historie eingetragen. */
 function startFresh(open) {
   const go = () => {
@@ -143,36 +149,81 @@ function showLogin(next, first = false) {
   showMenu(true, sheet);
 }
 
-/** Bestenliste und Historie. name filtert die Historie auf einen Spieler. */
-function showScores(tab = 'ranking', name = null) {
+const errorText = (code) => t(`online.errors.${code}`);
+function onlineStatus(busy) {
+  if (!online.connected) return t('player.local');
+  if (busy) return t('online.loading');
+  if (onlineError) return `${errorText(onlineError)} ${t('online.waiting', { n: scores.pending().length })}`;
+  return online.syncedAt ? t('online.synced', { time: new Date(online.syncedAt).toLocaleTimeString(getLanguage(), { hour: '2-digit', minute: '2-digit' }) }) : t('online.loading');
+}
+
+/** Token eintragen oder das Gerät wieder trennen. */
+function showOnline() {
+  const back = () => showScores();
+  const sheet = el('div', { className: 'sheet' }, el('h2', { textContent: t('online.title') }));
+  if (online.connected) {
+    sheet.append(el('p', { textContent: t('online.connected', { repo: REPO }) }), button(t('online.disconnect'), () => { online.disconnect(); onlineError = ''; back(); }));
+  } else {
+    const field = el('input', { type: 'password', autocomplete: 'off', spellcheck: false, enterKeyHint: 'done', id: 'token' });
+    const submit = el('button', { type: 'submit', className: 'main', textContent: t('online.connect') });
+    const note = el('p', { className: 'note' });
+    note.setAttribute('role', 'status');
+    const form = el('form', { className: 'login' }, el('label', { htmlFor: 'token', textContent: t('online.token') }), field, submit);
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      if (submit.disabled) return;
+      submit.disabled = true;
+      note.textContent = t('online.checking');
+      try {
+        await online.connect(field.value);
+        if (sheet.isConnected) back();
+      } catch (err) { note.textContent = errorText(err.code || 'error'); }
+      submit.disabled = false;
+    };
+    sheet.append(el('p', { textContent: t('online.about') }), form, note);
+  }
+  sheet.append(button(t('menu.back'), back));
+  showMenu(true, sheet);
+}
+
+/** Bestenliste und Historie. name filtert die Historie auf einen Spieler. fresh = vorher online abgleichen. */
+function showScores(tab = 'ranking', name = null, fresh = true) {
+  const runs = online.connected ? online.runs() : scores.runs();
   const sheet = el('div', { className: 'sheet wide' }, el('h2', { textContent: t('player.scores') }));
   const tabs = el('div', { className: 'row' });
   for (const id of ['ranking', 'history']) {
-    const b = button(t(`player.${id}`), () => showScores(id));
+    const b = button(t(`player.${id}`), () => showScores(id, null, false));
     b.setAttribute('aria-pressed', id === tab);
     tabs.append(b);
   }
   sheet.append(tabs);
+  listView = { sheet, tab, name };
   const who = (n) => n || t('player.nobody'), points = (n) => n.toLocaleString(getLanguage());
   const list = el('ol', { className: 'scores' });
   if (tab === 'ranking') {
-    scores.ranking().forEach((r, i) => {
-      const row = button('', () => showScores('history', r.name));
+    scores.ranking(runs).forEach((r, i) => {
+      const row = button('', () => showScores('history', r.name, false));
       row.append(el('b', { textContent: `${i + 1}.` }), el('span', {}, el('strong', { textContent: who(r.name) }), el('small', { textContent: t('player.games', { n: r.games, wins: r.wins }) })), el('b', { textContent: points(r.best) }));
-      list.append(el('li', { className: r.name === scores.current ? 'own' : '' }, row));
+      list.append(el('li', { className: isMe(r.name) ? 'own' : '' }, row));
     });
   } else {
-    if (name !== null) sheet.append(button(t('player.all', { name: who(name) }), () => showScores('history')));
-    for (const r of scores.history(name)) {
+    if (name !== null) sheet.append(button(t('player.all', { name: who(name) }), () => showScores('history', null, false)));
+    for (const r of scores.history(name, runs)) {
       const day = r.date ? new Date(r.date).toLocaleString(getLanguage(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
       const facts = [day, t(`player.${r.result}`), r.cleared === null ? '' : t('player.sections', { n: r.cleared })].filter(Boolean).join(' · ');
-      list.append(el('li', { className: r.name === scores.current ? 'own' : '' }, el('div', {}, el('span', {}, el('strong', { textContent: who(r.name) }), el('small', { textContent: facts })), el('b', { textContent: points(r.score) }))));
+      list.append(el('li', { className: isMe(r.name) ? 'own' : '' }, el('div', {}, el('span', {}, el('strong', { textContent: who(r.name) }), el('small', { textContent: facts })), el('b', { textContent: points(r.score) }))));
     }
   }
   sheet.append(list.children.length ? list : el('p', { textContent: t('player.empty') }));
-  sheet.append(el('p', { className: 'note', textContent: t('player.local') }), button(t('menu.back'), () => showTitle(), true));
+  const status = el('p', { className: 'note', textContent: onlineStatus(fresh) });
+  sheet.append(status, button(t('online.title'), showOnline), button(t('menu.back'), () => showTitle(), true));
   showMenu(true, sheet);
   $('menu').scrollTop = 0;
+  if (!fresh || !online.connected) return;
+  syncOnline().then(() => {
+    // Steht inzwischen ein anderes Blatt da (Reiter gewechselt, zurück), nur dieses auffrischen, wenn es eine Liste ist.
+    if (listView && listView.sheet.isConnected) showScores(listView.tab, listView.name, false);
+  });
 }
 
 let helpOpen = 'goal'; // zuletzt aufgeklapptes Thema
@@ -259,6 +310,7 @@ function resume() {
 }
 
 function showEnd() {
+  $('message').className = ''; messageTimer = 0;
   const won = game.over === 'won';
   const key = won ? 'win' : 'over';
   const sheet = el('div', { className: 'sheet' }, el('h2', { textContent: t(`end.${key}Title`) }), el('p', { textContent: t(`end.${key}Text`) }), el('p', { textContent: t('end.score', { score: game.score }) }));
@@ -360,6 +412,7 @@ function finish() {
   audio.music('off');
   record = scores.add({ score: game.score, result: game.over, cleared: game.levels.filter((l) => l.cleared).length });
   scores.saveGame(null);
+  syncOnline();
   endTimer = 2.2;
 }
 
@@ -646,5 +699,6 @@ function frame(now) {
 initLanguage();
 resize();
 showTitle();
+syncOnline(); // reicht Partien nach, die ohne Netz entstanden sind
 requestAnimationFrame(frame);
 if (new URLSearchParams(location.search).has('debug')) window.kaltlicht = { get game() { return game; }, get mode() { return mode; }, get duel() { return duelView; } };
