@@ -14,7 +14,7 @@ import { diamonds, compare, ratings, values } from './strength.js';
 import { createScores, safeStorage, MAX_NAME } from './scores.js';
 import { createOnline, REPO } from './online.js';
 import { VERSION } from './version.js';
-import { here, findUpdate, apkUrl } from './install.js';
+import { here, findUpdate, apkUrl, canInstall, installDirect, watchInstall } from './install.js';
 import { t, initLanguage, setLanguage, getLanguage, languages } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
@@ -128,7 +128,7 @@ function showTitle(confirm = false) {
   const people = el('div', { className: 'row' });
   people.append(button(scores.current ? t('player.is', { name: scores.current }) : t('player.login'), () => showLogin(showTitle)), button(t('player.scores'), () => showScores()));
   const more = el('div', { className: 'row' }, settingsButton(showTitle));
-  if (device === 'android' || update) {
+  if (offersInstall()) {
     const install = button(update ? t('install.update', { v: update }) : t('install.button'), showInstall);
     install.classList.add('install');
     more.append(install);
@@ -141,15 +141,36 @@ function showTitle(confirm = false) {
 
 const device = here();
 let update = null; // neuere Version, nur in der App gesucht
-/** APK laden, mit den Schritten, nach denen Android fragt. */
+let installed = false; // in dieser Sitzung als Web-App eingerichtet
+const offersInstall = () => update !== null || (!installed && (device === 'android' || device === 'ios' || canInstall()));
+
+/** Installieren: direkt über den Browser, sonst über dessen Menü; auf Android zusätzlich als APK. */
 function showInstall() {
-  const steps = el('ol', { className: 'steps' });
-  for (const step of ['load', 'open', 'allow']) steps.append(el('li', { textContent: t(`install.${step}`) }));
-  const link = el('a', { className: 'main', href: apkUrl(update || VERSION), textContent: t('install.download') });
-  link.setAttribute('download', 'kaltlicht.apk');
-  const sheet = el('div', { className: 'sheet' }, el('h2', { textContent: update ? t('install.update', { v: update }) : t('install.button') }), steps, link);
-  sheet.append(el('p', { className: 'note', textContent: t(update ? 'install.keeps' : 'install.separate') }), button(t('menu.back'), () => showTitle()));
+  const steps = (...keys) => el('ol', { className: 'steps' }, ...keys.map((key) => el('li', { textContent: t(`install.${key}`) })));
+  const note = (key) => el('p', { className: 'note', textContent: t(`install.${key}`) });
+  const apk = (main) => {
+    const link = el('a', { className: main ? 'main' : '', href: apkUrl(update || VERSION), textContent: t('install.download') });
+    link.setAttribute('download', 'kaltlicht.apk');
+    return link;
+  };
+  const sheet = el('div', { className: 'sheet' }, el('h2', { textContent: update ? t('install.update', { v: update }) : t('install.button') }));
+  if (update) sheet.append(steps('load', 'open', 'allow'), apk(true), note('keeps'));
+  else if (device === 'ios') sheet.append(steps('ios1', 'ios2', 'ios3'));
+  else {
+    if (canInstall()) {
+      sheet.append(button(t('install.direct'), async () => {
+        if (await installDirect()) { installed = true; showTitle(); } else showInstall();
+      }, true));
+    } else sheet.append(steps('menu1', 'menu2'));
+    sheet.append(note('shared'));
+    if (device === 'android') {
+      const other = el('details', {}, el('summary', { textContent: t('install.apk') }), steps('load', 'open', 'allow'), apk(false), note('separate'));
+      sheet.append(other);
+    }
+  }
+  sheet.append(button(t('menu.back'), () => showTitle()));
   showMenu(true, sheet);
+  sheet.id = 'install';
 }
 
 const versionText = () => t('menu.version', { v: VERSION });
@@ -743,7 +764,13 @@ function frame(now) {
 initLanguage();
 resize();
 showTitle();
-if (device === 'app') findUpdate().then((found) => { update = found; if (found && document.querySelector('#menu.title')) showTitle(); });
+if (device !== 'app') {
+  watchInstall((done) => {
+    if (done) installed = true;
+    if ($('install') && !done) showInstall();
+    else if ($('install') || document.querySelector('#menu.title')) showTitle();
+  });
+} else findUpdate().then((found) => { update = found; if (found && document.querySelector('#menu.title')) showTitle(); });
 syncOnline(); // reicht Partien nach, die ohne Netz entstanden sind
 requestAnimationFrame(frame);
 if (new URLSearchParams(location.search).has('debug')) window.kaltlicht = { get game() { return game; }, get mode() { return mode; }, get duel() { return duelView; } };

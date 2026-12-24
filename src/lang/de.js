@@ -50,6 +50,14 @@ export default {
     },
   },
   install: {
+    direct: 'Direkt installieren',
+    menu1: 'Öffne diese Seite direkt in deinem Browser, also nicht als Fenster in einer anderen App.',
+    menu2: 'Wähle im Browser-Menü „App installieren“ oder „Zum Startbildschirm hinzufügen“.',
+    shared: 'Namen, Spielstände und Token aus diesem Browser gelten auch in der installierten App. Neue Versionen kommen von selbst.',
+    apk: 'Oder als APK-Datei laden',
+    ios1: 'Öffne diese Seite in Safari.',
+    ios2: 'Tippe auf das Teilen-Symbol (Viereck mit Pfeil nach oben).',
+    ios3: 'Wähle „Zum Home-Bildschirm“ und bestätige mit „Hinzufügen“.',
     button: 'App installieren',
     update: 'Neue Version {v} laden',
     download: 'App herunterladen',
@@ -57,7 +65,7 @@ export default {
     open: 'Die geladene Datei „kaltlicht.apk“ öffnen.',
     allow: 'Fragt Android nach „unbekannten Apps“: in den Einstellungen erlauben, zurückgehen und „Installieren“ tippen.',
     keeps: 'Die neue Version kommt über die alte. Namen, Ergebnisse und Spielstände bleiben erhalten.',
-    separate: 'Die App führt eigene Listen und Spielstände. Für die gemeinsame Liste trägst du den Token dort noch einmal ein.',
+    separate: 'Die APK ist eine eigene App und führt eigene Listen und Spielstände. Für die gemeinsame Liste trägst du den Token dort noch einmal ein.',
   },
   // Hilfe: Thema -> Titel und Einträge [Stichwort, Text]. Die Bilder dazu stehen in src/help.js.
   help: {

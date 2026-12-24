@@ -59,6 +59,9 @@ p { margin: 0; text-wrap: pretty; }
 .languages button[aria-pressed=true] { border-color: var(--ember); color: var(--ember); }
 .sheet h3 { margin: 6px 0 0; font-size: 15px; font-weight: 600; color: var(--dim); text-align: left; }
 .steps { margin: 0; padding-left: 1.4em; text-align: left; display: grid; gap: 8px; }
+.sheet details { text-align: left; border: 1px solid var(--line); border-radius: 14px; background: #0c2832ee; padding: 0 16px; }
+.sheet summary { padding: 13px 0; cursor: pointer; touch-action: manipulation; }
+.sheet details a { display: block; margin: 12px 0; padding: 11px; border-radius: 12px; border: 1px solid var(--ice); color: var(--ink); text-align: center; text-decoration: none; touch-action: manipulation; }
 .sheet > a.main { display: grid; place-items: center; min-height: 52px; border-radius: 14px; background: var(--ember); color: #251402; font-weight: 700; text-decoration: none; touch-action: manipulation; }
 .login { display: grid; gap: 10px; text-align: left; }
 .login label { font-weight: 600; }

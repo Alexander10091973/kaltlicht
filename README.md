@@ -73,7 +73,10 @@ Der Knopf im Menü erscheint von selbst, und `npm test` meldet fehlende Texte.
 ## App installieren
 
 Auf Android im Titelbild der [Browser-Version](https://alexander10091973.github.io/kaltlicht/) auf **App installieren** tippen.
-Die App meldet dort selbst, wenn es eine neuere Version gibt. Die APK dafür liegt in `downloads/`.
+Der Browser richtet das Spiel dann direkt als Web-App ein (`manifest.webmanifest`, `sw.js`), es läuft auch ohne Netz.
+Alternativ gibt es dort die APK aus `downloads/`. Sie ist eine eigene App mit eigenen Spielständen und meldet neue Versionen.
+
+Beim Erhöhen der Version auch `CACHE` in `sw.js` anpassen, neue Dateien dort in `FILES` eintragen. Ein Test prüft beides.
 
 ## Android-APK bauen
 

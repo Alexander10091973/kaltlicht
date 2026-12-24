@@ -50,6 +50,14 @@ export default {
     },
   },
   install: {
+    direct: 'Installa direttamente',
+    menu1: 'Apri questa pagina nel browser vero e proprio, non in una finestra dentro un’altra app.',
+    menu2: 'Nel menu del browser scegli «Installa app» o «Aggiungi a schermata Home».',
+    shared: 'Nomi, partite e token di questo browser valgono anche nell’app installata. Le nuove versioni arrivano da sole.',
+    apk: 'Oppure scarica il file APK',
+    ios1: 'Apri questa pagina in Safari.',
+    ios2: 'Tocca l’icona Condividi (quadrato con freccia verso l’alto).',
+    ios3: 'Scegli «Aggiungi alla schermata Home» e conferma con «Aggiungi».',
     button: 'Installa l’app',
     update: 'Scarica la versione {v}',
     download: 'Scarica l’app',
@@ -57,7 +65,7 @@ export default {
     open: 'Apri il file scaricato «kaltlicht.apk».',
     allow: 'Se Android chiede delle «app sconosciute»: consenti nelle impostazioni, torna indietro e tocca «Installa».',
     keeps: 'La nuova versione sostituisce la vecchia. Nomi, risultati e partite restano.',
-    separate: 'L’app ha elenchi e partite propri. Per la classifica comune inserisci lì di nuovo il token.',
+    separate: 'L’APK è un’app a parte e ha elenchi e partite propri. Per la classifica comune inserisci lì di nuovo il token.',
   },
   // Hilfe: Thema -> Titel und Einträge [Stichwort, Text]. Die Bilder dazu stehen in src/help.js.
   help: {

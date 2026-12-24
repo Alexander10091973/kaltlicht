@@ -50,6 +50,14 @@ export default {
     },
   },
   install: {
+    direct: '直接安装',
+    menu1: '请在浏览器中打开本页面，而不是在其他应用的内嵌窗口里。',
+    menu2: '在浏览器菜单中选择“安装应用”或“添加到主屏幕”。',
+    shared: '此浏览器中的名字、进度和令牌在安装后的应用里同样有效。新版本会自动更新。',
+    apk: '或者下载 APK 文件',
+    ios1: '用 Safari 打开本页面。',
+    ios2: '点击分享图标（带向上箭头的方框）。',
+    ios3: '选择“添加到主屏幕”，然后点击“添加”。',
     button: '安装应用',
     update: '下载新版本 {v}',
     download: '下载应用',
@@ -57,7 +65,7 @@ export default {
     open: '打开下载好的文件“kaltlicht.apk”。',
     allow: '如果 Android 提示“未知应用”：在设置中允许，然后返回并点击“安装”。',
     keeps: '新版本会覆盖旧版本。名字、成绩和进度都会保留。',
-    separate: '应用有自己的记录和进度。要使用共享排行榜，请在应用里再填一次令牌。',
+    separate: 'APK 是独立的应用，有自己的记录和进度。要使用共享排行榜，请在应用里再填一次令牌。',
   },
   // Hilfe: Thema -> Titel und Einträge [Stichwort, Text]. Die Bilder dazu stehen in src/help.js.
   help: {

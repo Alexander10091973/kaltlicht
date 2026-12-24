@@ -50,6 +50,14 @@ export default {
     },
   },
   install: {
+    direct: 'Install directly',
+    menu1: 'Open this page in your browser itself, not in a window inside another app.',
+    menu2: 'In the browser menu choose “Install app” or “Add to Home screen”.',
+    shared: 'Names, saved games and the token from this browser also apply in the installed app. New versions arrive by themselves.',
+    apk: 'Or download it as an APK file',
+    ios1: 'Open this page in Safari.',
+    ios2: 'Tap the share icon (square with an arrow pointing up).',
+    ios3: 'Choose “Add to Home Screen” and confirm with “Add”.',
     button: 'Install app',
     update: 'Get new version {v}',
     download: 'Download app',
@@ -57,7 +65,7 @@ export default {
     open: 'Open the downloaded file “kaltlicht.apk”.',
     allow: 'If Android asks about “unknown apps”: allow it in the settings, go back and tap “Install”.',
     keeps: 'The new version replaces the old one. Names, results and saved games are kept.',
-    separate: 'The app keeps its own lists and saved games. For the shared list, enter the token there once more.',
+    separate: 'The APK is a separate app and keeps its own lists and saved games. For the shared list, enter the token there once more.',
   },
   // Hilfe: Thema -> Titel und Einträge [Stichwort, Text]. Die Bilder dazu stehen in src/help.js.
   help: {

@@ -1,17 +1,41 @@
-// App installieren und aktualisieren. Die Web-Version lädt die APK aus downloads/,
-// die App fragt dieselbe Seite nach der neuesten Version. build.sh legt die APK dort ab.
+// App installieren und aktualisieren. Der Browser kann das Spiel direkt als Web-App einrichten
+// (manifest.webmanifest, sw.js). Daneben gibt es die APK in downloads/; sie fragt diese Seite nach der
+// neuesten Version. build.sh legt die APK dort ab.
 import { VERSION } from './version.js';
 
 const SITE = 'https://alexander10091973.github.io/kaltlicht/';
 const APP_HOST = 'kaltlicht.invalid'; // Adresse der Spieldateien in der APK, siehe MainActivity
 
-/** 'app' (läuft in der APK) | 'android' (Browser auf Android) | null (keine APK möglich) */
-export function platform({ hostname = '', ua = '', touch = 0 } = {}) {
+/** 'app' (läuft in der APK) | 'web-app' (schon installiert) | 'ios' | 'android' | 'desktop' */
+export function platform({ hostname = '', ua = '', touch = 0, standalone = false } = {}) {
   if (hostname === APP_HOST) return 'app';
+  if (standalone) return 'web-app';
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch > 1)) return 'ios';
   // Android mit „Desktop-Website“ meldet sich als Linux mit Touchscreen
-  return /Android/.test(ua) || (/Linux/.test(ua) && touch > 0) ? 'android' : null;
+  return /Android/.test(ua) || (/Linux/.test(ua) && touch > 0) ? 'android' : 'desktop';
 }
-export const here = () => platform({ hostname: location.hostname, ua: navigator.userAgent, touch: navigator.maxTouchPoints });
+export const here = () => platform({
+  hostname: location.hostname, ua: navigator.userAgent, touch: navigator.maxTouchPoints,
+  standalone: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+});
+
+let offer = null; // Angebot des Browsers, die Web-App einzurichten
+export const canInstall = () => offer !== null;
+
+/** Meldet den Service Worker an und wartet auf das Angebot. onChange(installed) bei jeder Änderung. */
+export function watchInstall(onChange) {
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e; onChange(false); });
+  addEventListener('appinstalled', () => { offer = null; onChange(true); });
+  if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(() => { /* dann eben nur online */ });
+}
+
+/** Öffnet den Installationsdialog des Browsers; true bei Zustimmung. Jedes Angebot gilt nur einmal. */
+export async function installDirect() {
+  const e = offer;
+  offer = null;
+  if (!e) return false;
+  try { await e.prompt(); return (await e.userChoice).outcome === 'accepted'; } catch { return false; }
+}
 
 /** Ist Version a neuer als b? */
 export function isNewer(a, b) {
