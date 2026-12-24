@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LANGUAGES, FALLBACK } from '../src/lang/index.js';
-import { ROBOT_IDS, HELPER_IDS, ITEMS } from '../src/robots.js';
+import { ROBOT_IDS, HELPER_IDS, ITEMS, CHARGE } from '../src/robots.js';
 
 const flat = (node, path = '') => (typeof node === 'object'
   ? Object.entries(node).flatMap(([k, v]) => flat(v, path ? `${path}.${k}` : k)) : [[path, node]]);
@@ -14,7 +14,7 @@ test('alle Sprachen haben dieselben Schlüssel und Platzhalter', () => {
     assert.deepEqual([...own.keys()].sort(), [...ref.keys()].sort(), code);
     for (const [k, v] of own) assert.equal(holes(v), holes(ref.get(k)), `${code}: ${k}`);
     for (const id of [...ROBOT_IDS, ...HELPER_IDS]) assert.equal(lang.robots[id].length, 2);
-    for (const id of ITEMS) assert.equal(lang.items[id].length, 2);
+    for (const id of [...ITEMS, CHARGE]) assert.equal(lang.items[id].length, 2);
     assert.equal(lang.sections.length, 12);
   }
 });

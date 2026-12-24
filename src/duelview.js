@@ -1,6 +1,7 @@
 // Glutfeld: Darstellung und Bedienung des Koppelduells (Canvas 2D, Touch zuerst).
 import { t as tr } from './i18n.js';
-import { CELLS, aiMove, flipsFor, legalMoves, play, score } from './duel.js';
+import { CELLS, aiMove, flipsFor, legalMoves, play, score, swapHand, upgrade } from './duel.js';
+import { MAX_CHARGES } from './robots.js';
 
 const TURN_TIME = 8;
 const INTRO_TIME = 0.9;
@@ -118,6 +119,7 @@ export class DuelView {
     this.shown = score(state);
     this.sparks = [];
     this.layout = null;
+    this.pressed = null; // gedrückter Ladungsknopf
   }
 
   get myTurn() { return this.phase === 'play' && this.state.turn === 'warm' && this.busy <= 0; }
@@ -210,6 +212,26 @@ export class DuelView {
     return true;
   }
 
+  // ---------- Ladungen ----------
+  useCharge(kind) {
+    if (this.phase !== 'play') return;
+    if (!this.myTurn) { this.say(tr('duel.notYet'), 1); return; }
+    if (this.state.charges < 1) { this.say(tr('duel.noCharge')); return; }
+    if (kind === 'swap') {
+      swapHand(this.state);
+      this.trayPop.warm = [0, 0, 0];
+    } else {
+      if (!upgrade(this.state, this.selected)) { this.say(tr('duel.maxed')); return; }
+      this.trayPop.warm[this.selected] = 0;
+    }
+    this.timeLeft = Math.min(TURN_TIME, this.timeLeft + 3); // Zeit zum Umdenken
+    this.sound('duel_flip');
+  }
+
+  buttonAt(x, y) {
+    return Object.keys(this.layout.buttons).find((k) => { const r = this.layout.buttons[k]; return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h; }) ?? null;
+  }
+
   // ---------- Eingabe ----------
   isFree(i) { const c = this.state.cells[i]; return !!c && !c.frozen && !c.owner; }
 
@@ -231,6 +253,12 @@ export class DuelView {
   pointer(type, x, y) {
     if (!this.layout) return;
     this.keyboard = false;
+    const button = this.buttonAt(x, y);
+    if (type === 'down' && button) { this.pressed = button; return; }
+    if (this.pressed) {
+      if (type === 'up') { if (button === this.pressed) this.useCharge(button); this.pressed = null; }
+      return;
+    }
     const cell = this.cellAt(x, y);
     if (type === 'down') {
       const slot = this.trayAt(x, y);
@@ -269,6 +297,9 @@ export class DuelView {
   key(code) {
     const digit = /^(?:Digit|Numpad)?([1-3])$/.exec(code);
     if (digit) { this.selected = Number(digit[1]) - 1; this.keyboard = true; this.sound('ui'); return; }
+    if (code === 'Prev' || code === 'Next') { this.selected = (this.selected + (code === 'Next' ? 1 : 2)) % 3; this.sound('ui'); return; }
+    if (code === 'KeyQ') { this.useCharge('swap'); return; }
+    if (code === 'KeyE') { this.useCharge('upgrade'); return; }
     const dir = {
       ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
       KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1],
@@ -319,13 +350,16 @@ export class DuelView {
       L.tray = row(side / 2, slot);
       L.foeTray = row(w - side / 2, slot * 0.72);
       L.trayLabelY = ty - L.font * 0.9;
-      L.hint = { x: w / 2, y: h - foot / 2, w: w - 24 };
+      const by = Math.min(ty + slot + 18, h - 46), bw = (side - 24) / 2;
+      L.buttons = { swap: { x: 8, y: by, w: bw, h: 38 }, upgrade: { x: 16 + bw, y: by, w: bw, h: 38 } };
+      L.pips = { x: side / 2, y: L.nameY + L.font * 1.5 };
+      L.hint = { x: w / 2, y: h - foot / 2, w: w - side * 2 };
     } else {
       L.font = clamp(w / 26, 13, 20);
       const rs = clamp(Math.min(w * 0.19, h * 0.115), 56, 120);
       const top = rs + L.font * 2.9 + 8;
       const slot = clamp(Math.min(w * 0.2, h * 0.12), 56, 100);
-      const foot = slot + L.font * 2.6 + 18;
+      const foot = slot + L.font * 2.6 + 18 + 54;
       L.robot = { warm: { x: 12 + rs / 2, y: 10 + rs / 2, size: rs }, kalt: { x: w - 12 - rs / 2, y: 10 + rs / 2, size: rs } };
       L.nameY = 10 + rs + L.font * 1.1;
       const bx = rs + 24;
@@ -333,7 +367,9 @@ export class DuelView {
       L.s = Math.min((w - 20) / (5 * SQ3), (h - top - foot) / 8.1);
       L.cx = w / 2;
       L.cy = top + (h - top - foot) / 2;
-      const ty = h - foot + 6;
+      const ty = h - foot + 6 + 54, bw = Math.min(w / 2 - 56, 190);
+      L.buttons = { swap: { x: w / 2 - 40 - bw, y: ty - 52, w: bw, h: 42 }, upgrade: { x: w / 2 + 40, y: ty - 52, w: bw, h: 42 } };
+      L.pips = { x: w / 2, y: ty - 31 };
       L.tray = [0, 1, 2].map((i) => ({ x: w / 2 + (i - 1.5) * (slot + 14) + 7, y: ty, w: slot, h: slot }));
       const fs = clamp(rs * 0.46, 26, 46);
       L.foeTray = [0, 1, 2].map((i) => ({ x: w / 2 + (i - 1.5) * fs, y: 10 + rs * 0.2 + 14 + L.font * 1.9, w: fs, h: fs }));
@@ -366,6 +402,7 @@ export class DuelView {
     this.drawHeader(ctx);
     this.drawBoard(ctx);
     this.drawTrays(ctx);
+    this.drawCharges(ctx);
     this.drawHint(ctx);
     this.drawDragged(ctx);
     if (this.phase === 'end' || this.phase === 'done') this.drawEnd(ctx);
@@ -551,6 +588,29 @@ export class DuelView {
       roundRect(ctx, x, y, w * f, 6, 3);
       ctx.fillStyle = !mine ? COL.cellEdge : urgent ? '#ff6b4a' : SIDE.warm.fill;
       ctx.fill();
+    }
+  }
+
+  drawCharges(ctx) {
+    const L = this.layout, st = this.state, on = this.myTurn && st.charges > 0;
+    for (const [kind, r] of Object.entries(L.buttons)) {
+      const usable = on && (kind === 'swap' || st.hands.warm[this.selected] < 3);
+      ctx.globalAlpha = usable ? 1 : 0.4;
+      roundRect(ctx, r.x, r.y, r.w, r.h, 12);
+      ctx.fillStyle = this.pressed === kind && usable ? '#7a2358' : COL.cell;
+      ctx.fill();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = '#ff8ad0';
+      ctx.stroke();
+      this.text(ctx, tr(`duel.${kind}`), r.x + r.w / 2, r.y + r.h / 2, L.font * 0.95, COL.text, { weight: 600, max: r.w - 12 });
+    }
+    ctx.globalAlpha = 1;
+    // Vorrat als Sechsecke
+    for (let i = 0; i < MAX_CHARGES; i++) {
+      hexPath(ctx, L.pips.x + (i - 1) * 19, L.pips.y, 8);
+      ctx.fillStyle = i < st.charges ? '#ff8ad0' : COL.cell;
+      ctx.fill();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = i < st.charges ? '#ffd3ec' : COL.cellEdge;
+      ctx.stroke();
     }
   }
 

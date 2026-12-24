@@ -26,6 +26,7 @@ button:focus-visible { outline: 3px solid var(--ice); outline-offset: 3px; }
 #fire:active, #couple:active { background: #2b5663; }
 #fire:disabled { opacity: .3; }
 #couple.wait { opacity: .45; }
+#charges { color: #ff8ad0; font-size: 13px; white-space: nowrap; }
 #sparks { color: var(--ember); font-size: 13px; white-space: nowrap; }
 #items { position: absolute; right: calc(20px + env(safe-area-inset-right)); bottom: calc(246px + env(safe-area-inset-bottom)); display: flex; gap: 8px; flex-direction: row-reverse; }
 #hud #items button { position: static; width: 52px; height: 52px; padding: 0; border-radius: 14px; border: 1px solid var(--ember); background: #0c2832cc; }

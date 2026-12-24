@@ -1465,8 +1465,13 @@ export function drawHazard(ctx, hazard, tilePx, t) {
   ctx.restore();
 }
 
-const ITEM_GLOW = { zelle: '#ff9a34', impuls: '#b98cff', schild: '#9fe8ff', koeder: '#ff5f3a', kristall: '#ffc95e' };
+const ITEM_GLOW = { zelle: '#ff9a34', impuls: '#b98cff', schild: '#9fe8ff', koeder: '#ff5f3a', kristall: '#ffc95e', ladung: '#ff8ad0' };
 const ITEM_ART = {
+  ladung(k) { // Sechskantkapsel mit Doppelpfeil nach oben
+    poly(k, [0, 1, 2, 3, 4, 5].map((i) => [sin(i * PI / 3) * 0.44, -cos(i * PI / 3) * 0.44])); ink(k, '#7a2358', '#0b151b', 0.045);
+    poly(k, [0, 1, 2, 3, 4, 5].map((i) => [sin(i * PI / 3) * 0.33, -cos(i * PI / 3) * 0.33])); k.fillStyle = '#c9438f'; k.fill();
+    for (const y of [-0.2, 0.02]) { poly(k, [[0, y], [0.2, y + 0.19], [0.1, y + 0.19], [0, y + 0.1], [-0.1, y + 0.19], [-0.2, y + 0.19]]); k.fillStyle = '#fff0f8'; k.fill(); }
+  },
   zelle(k) { // Glaszylinder voller Glut
     k.rotate(0.42);
     rrect(k, -0.09, -0.45, 0.18, 0.14, 0.04); ink(k, '#c3d3d8', '#0b151b', 0.03);

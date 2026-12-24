@@ -12,6 +12,7 @@ export default {
     heat: 'Borrowed bodies cool down. Thermal springs warm and repair you. Inside a borrowed body, machines only notice you up close or when you shoot.',
     duel: 'Emberfield: take turns placing crystals. Stronger ones flip weaker neighbours. Whoever holds more cells at the end wins.',
     strength: 'Diamonds below machines show their level. All values are in the machine guide in the menu.',
+    charge: 'Charges: collect up to three of the pink hexagons. In a duel, one charge swaps all three crystals or raises the selected one by 1. Keyboard: Q swaps, E upgrades.',
     items: 'Items: you can carry up to three. Tap the icon to use one, each works once. Destroyed machines sometimes drop them.',
     service: 'Service consoles: the bee activates them from time to time. While they glow you can claim an advantage there and see every machine in the section for 45 seconds. The core console shows them too.',
     hazards: 'Careful: floor plates discharge in rhythm and light up as a warning. Shimmering rifts in the floor move you somewhere else.',
@@ -52,12 +53,14 @@ export default {
     winTitle: 'Kaltgrund is glowing', winText: 'All twelve sections are warm. The glacier shimmers in amber.', score: 'Score: {score}', record: 'New best score!',
   },
   duel: {
+    swap: 'Swap', upgrade: 'Upgrade', noCharge: 'No charge left', maxed: 'This crystal is already at strength 3',
     timeout: 'Out of time: placed at random', notYet: 'Not your turn yet', frozen: 'This cell is frozen', taken: 'This cell is taken',
     youStart: 'You start', foeStarts: '{name} starts', yourTurn: 'Your turn', foeTurn: "{name}'s turn", tray: 'Your crystals',
     rule: 'Stronger crystals flip weaker neighbours. Majority wins.', win: 'Taken over!', lose: 'Repelled!', tie: 'Draw',
   },
   sections: ['Airlock', 'Greenhouse', 'Pump Station', 'Workshop', 'Archive', 'Turbine Hall', 'Drill Chamber', 'Radio Centre', 'Cold Store', 'Crystal Grotto', 'Mirror Passage', 'Ember Core'],
   items: {
+    ladung: ['Charge', 'Duel only: swaps all three crystals or upgrades one'],
     zelle: ['Heat cell', 'Fully warms your body and repairs it'],
     impuls: ['Jamming pulse', 'Paralyses nearby machines for 5 seconds'],
     schild: ['Ice shield', 'Absorbs damage for 15 seconds'],

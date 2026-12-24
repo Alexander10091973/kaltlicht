@@ -18,6 +18,7 @@ das warme Licht zurück. Jeder neue Lauf erzeugt eine neue Anlage, der Spielstan
 | Schacht, Konsole | gelber Knopf | F | B |
 | Gegenstand | auf das Symbol tippen | 1, 2, 3 | Y |
 | Ton an/aus | Pausenmenü (Musik und Geräusche einzeln) | M | |
+| Im Duell tauschen / aufwerten | Knöpfe | Q / E | X / Y |
 | Pause | Pausenknopf | P / Esc | Start |
 
 ## Wie stark ist eine Maschine?
@@ -32,7 +33,7 @@ Werte zeigt die Maschinenkunde im Menü.
 - **Friedliche Helfer:** Die Biene schaltet Dienstkonsolen frei, die Schnecke wärmt
 - **Gefahren:** Bodenplatten, die sich im Takt entladen, und Risse, die dich versetzen
 - **Leitmaschinen** in drei Sektionen; ihre Kernkammer öffnet nur ein bestimmter Körper
-- **Gegenstände:** Wärmezelle, Störimpuls, Eisschild, Lockfeuer, Duellkristall
+- **Gegenstände:** Wärmezelle, Störimpuls, Eisschild, Lockfeuer, Duellkristall, dazu Ladungen, mit denen du im Duell Kristalle tauschst oder aufwertest
 
 ## Starten
 

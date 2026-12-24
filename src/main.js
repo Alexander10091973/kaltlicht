@@ -1,7 +1,7 @@
 // Bildschirm, Menüs und Hauptschleife. Die Spielregeln stehen in game.js.
 import { Game, SAVE_VERSION, REVEAL_TIME, maxHp } from './game.js';
 import { Input } from './input.js';
-import { ROBOTS, ROBOT_IDS, HELPERS, HELPER_IDS, ITEMS } from './robots.js';
+import { ROBOTS, ROBOT_IDS, HELPERS, HELPER_IDS, ITEMS, CHARGE } from './robots.js';
 import { LINKS, hazardState } from './world.js';
 import { T } from './tiles.js';
 import { makeRng } from './rng.js';
@@ -104,7 +104,7 @@ function showTitle(confirm = false) {
 
 function showHelp(back) {
   const sheet = el('div', { className: 'sheet wide' }, el('h2', { textContent: t('menu.help') }));
-  for (const key of ['story', 'goal', 'couple', 'heat', 'duel', 'items', 'service', 'hazards', 'boss', 'sparks', 'strength', 'touch', 'keys']) sheet.append(el('p', { textContent: t(`help.${key}`) }));
+  for (const key of ['story', 'goal', 'couple', 'heat', 'duel', 'charge', 'items', 'service', 'hazards', 'boss', 'sparks', 'strength', 'touch', 'keys']) sheet.append(el('p', { textContent: t(`help.${key}`) }));
   sheet.append(button(t('menu.back'), () => back(), true));
   showMenu(true, sheet);
   $('menu').scrollTop = 0;
@@ -154,7 +154,7 @@ function showGuide(back) {
   list.append(el('h3', { textContent: t('guide.helpers') }));
   for (const id of HELPER_IDS) small(robotName(id), t(`robots.${id}.1`), (g) => drawRobot(g, id, 30, 30, 40, { angle: -Math.PI / 2, t: 0.4 }));
   list.append(el('h3', { textContent: t('guide.items') }));
-  for (const id of ITEMS) small(t(`items.${id}.0`), t(`items.${id}.1`), (g) => drawItem(g, id, 30, 30, 44, 0.4));
+  for (const id of [CHARGE, ...ITEMS]) small(t(`items.${id}.0`), t(`items.${id}.1`), (g) => drawItem(g, id, 30, 30, 44, 0.4));
   sheet.append(list, button(t('menu.back'), () => back(), true));
   showMenu(true, sheet);
   $('menu').scrollTop = 0;
@@ -286,10 +286,11 @@ function hintLater() { if (game.levels.filter((l) => l.cleared).length === 1) hi
 function finish() { audio.music('off'); store.set(SAVE, null); endTimer = 2.2; }
 
 function openDuel(enemy) {
-  const state = createDuel({ playerTier: ROBOTS[game.player.id].tier + (game.player.crystal ? 4 : 0), enemyTier: ROBOTS[enemy.id].tier, rng: makeRng((Math.random() * 2 ** 31) | 0) });
+  const state = createDuel({ playerTier: ROBOTS[game.player.id].tier + (game.player.crystal ? 4 : 0), enemyTier: ROBOTS[enemy.id].tier, charges: game.player.charges, rng: makeRng((Math.random() * 2 ** 31) | 0) });
   duelView = new DuelView({
     state, playerId: game.player.id, enemyId: enemy.id, drawRobot, audio,
     onDone(winner) {
+      game.player.charges = state.charges;
       duelView = null; mode = 'play';
       input.reset();
       $('hud').hidden = false;
@@ -511,6 +512,7 @@ function updateHud() {
   setText('machines', t('hud.machines', { n: game.level.robots.length }));
   setText('score', String(game.score));
   setText('sparks', '✦'.repeat(p.sparks));
+  setText('charges', '⬢'.repeat(p.charges));
   itemButtons.forEach((b, i) => {
     const id = p.items[i];
     b.hidden = !id;
@@ -573,6 +575,7 @@ function frame(now) {
   if (mode === 'duel') {
     if (input.pulses.has('pause')) { showPause(); return; }
     input.pulses.clear();
+    for (const code of input.padCodes()) duelView.key(code);
     duelView.update(dt);
     if (duelView) { duelView.draw(ctx, W, H); return; }
     for (const e of game.events.splice(0)) handle(e);

@@ -2,21 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from '../src/game.js';
 import { distances, blocksMove } from '../src/world.js';
-import { createDuel, legalMoves, play, aiMove, flipsFor } from '../src/duel.js';
+import { createDuel, legalMoves, play, aiMove, flipsFor, swapHand } from '../src/duel.js';
 import { ROBOTS } from '../src/robots.js';
 import { makeRng } from '../src/rng.js';
 
 const IDLE = { mx: 0, my: 0, fire: false, aim: null, couple: false, use: false };
 
 function fightDuel(game, rng) {
-  const state = createDuel({ playerTier: ROBOTS[game.player.id].tier + (game.player.crystal ? 4 : 0), enemyTier: ROBOTS[game.duel.enemy.id].tier, rng });
+  const state = createDuel({ playerTier: ROBOTS[game.player.id].tier + (game.player.crystal ? 4 : 0), charges: game.player.charges, enemyTier: ROBOTS[game.duel.enemy.id].tier, rng });
   while (!state.over) {
     if (state.turn === 'warm') {
+      if (state.hands.warm.reduce((a, b) => a + b) <= 4) swapHand(state);
       const hand = state.hands.warm;
       const best = legalMoves(state).map((m) => ({ m, v: flipsFor(state, m.cell, hand[m.hand]).length + rng.next() * 0.1 })).sort((a, b) => b.v - a.v)[0].m;
       play(state, best.hand, best.cell);
     } else { const m = aiMove(state); play(state, m.hand, m.cell); }
   }
+  game.player.charges = state.charges;
   game.resolveDuel(state.winner);
 }
 

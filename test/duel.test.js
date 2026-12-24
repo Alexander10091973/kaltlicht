@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng } from '../src/rng.js';
-import { CELLS, NEIGHBORS, createDuel, legalMoves, play, aiMove, flipsFor, score } from '../src/duel.js';
+import { CELLS, NEIGHBORS, createDuel, legalMoves, play, aiMove, flipsFor, score, swapHand, upgrade } from '../src/duel.js';
 
 // Einfacher Mensch-Ersatz: nimmt immer den Zug, der jetzt am meisten kippt.
 function greedy(state, rng) {
@@ -82,11 +82,43 @@ test('Stufenabstand zählt, bleibt aber schlagbar', () => {
     assert.ok(w > lo && w < hi, `Stufe ${p} gegen ${e}: ${w}`);
     return w;
   };
-  within(0, 1, 0.7, 0.9);
+  within(0, 1, 0.75, 0.92);
   within(0, 3, 0.5, 0.72);
   within(0, 4, 0.46, 0.68);
   within(0, 6, 0.3, 0.5);
   const low = within(0, 8, 0.15, 0.35);
   assert.ok(winrate(4, 8) > low + 0.1);
   assert.ok(winrate(7, 8) > low + 0.2);
+});
+
+test('nie drei Einser auf der Hand', () => {
+  for (let i = 0; i < 400; i++) {
+    const s = createDuel({ playerTier: 0, enemyTier: 1 + (i % 10), charges: 3, rng: makeRng(i) });
+    const fair = () => { for (const side of ['warm', 'kalt']) assert.ok(s.hands[side].some((c) => c > 1), `Seed ${i}: ${s.hands[side]}`); };
+    fair();
+    while (!s.over) {
+      if (s.turn === 'warm' && s.charges) swapHand(s);
+      fair();
+      const m = aiMove(s);
+      play(s, m.hand, m.cell);
+      fair();
+    }
+  }
+});
+
+test('Ladungen tauschen oder werten auf, nur am eigenen Zug und nur solange der Vorrat reicht', () => {
+  const s = createDuel({ charges: 2, rng: makeRng(5) });
+  s.turn = 'kalt';
+  assert.equal(swapHand(s), false);
+  s.turn = 'warm';
+  s.hands.warm = [1, 2, 3];
+  assert.equal(upgrade(s, 2), false);
+  assert.equal(s.charges, 2);
+  assert.equal(upgrade(s, 0), true);
+  assert.deepEqual(s.hands.warm, [2, 2, 3]);
+  s.hands.warm = [1, 2, 1];
+  assert.equal(swapHand(s), true);
+  assert.ok(s.hands.warm.reduce((a, b) => a + b) > 4);
+  assert.equal(s.charges, 0);
+  assert.equal(upgrade(s, 0), false);
 });

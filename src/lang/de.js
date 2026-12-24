@@ -12,6 +12,7 @@ export default {
     heat: 'Fremde Körper kühlen aus. Thermalquellen wärmen und reparieren dich. Im fremden Körper erkennen dich Maschinen erst aus der Nähe oder wenn du schießt.',
     duel: 'Glutfeld: Lege abwechselnd Kristalle. Stärkere kippen schwächere Nachbarn. Wer am Ende mehr Zellen hält, gewinnt.',
     strength: 'Rauten unter den Maschinen zeigen ihre Stufe. Alle Werte stehen unter „Maschinenkunde“ im Menü.',
+    charge: 'Ladungen: Sammle bis zu drei der rosa Sechsecke. Im Duell kostet es je eine Ladung, alle drei Kristalle zu tauschen oder den ausgewählten um 1 aufzuwerten. Tastatur: Q tauscht, E wertet auf.',
     items: 'Gegenstände: Bis zu drei trägst du bei dir. Ein Tipp auf das Symbol benutzt sie, jede nur einmal. Zerstörte Maschinen lassen manchmal welche fallen.',
     service: 'Dienstkonsolen: Die Biene schaltet sie von Zeit zu Zeit frei. Solange sie leuchten, holst du dir dort einen Vorteil und siehst 45 Sekunden lang alle Maschinen der Sektion. Die Kernkonsole zeigt sie ebenfalls.',
     hazards: 'Vorsicht: Platten entladen sich im Takt, das Aufleuchten warnt dich. Schimmernde Risse im Boden versetzen dich an eine andere Stelle.',
@@ -52,12 +53,14 @@ export default {
     winTitle: 'Kaltgrund leuchtet', winText: 'Alle zwölf Sektionen sind warm. Der Gletscher schimmert bernsteinfarben.', score: 'Punkte: {score}', record: 'Neuer Bestwert!',
   },
   duel: {
+    swap: 'Tauschen', upgrade: 'Aufwerten', noCharge: 'Keine Ladung übrig', maxed: 'Dieser Kristall hat schon Stärke 3',
     timeout: 'Zeit um: zufällig gelegt', notYet: 'Noch nicht dran', frozen: 'Diese Zelle ist vereist', taken: 'Diese Zelle ist belegt',
     youStart: 'Du beginnst', foeStarts: '{name} beginnt', yourTurn: 'Du bist dran', foeTurn: '{name} zieht', tray: 'Deine Kristalle',
     rule: 'Stärkere Kristalle kippen schwächere Nachbarn. Mehrheit gewinnt.', win: 'Übernommen!', lose: 'Abgewehrt!', tie: 'Unentschieden',
   },
   sections: ['Schleuse', 'Gewächshaus', 'Pumpwerk', 'Werkstatt', 'Archiv', 'Turbinenhalle', 'Bohrkammer', 'Funkzentrale', 'Kältelager', 'Kristallgrotte', 'Spiegelgang', 'Glutkern'],
   items: {
+    ladung: ['Ladung', 'Nur im Duell: tauscht alle drei Kristalle oder wertet einen auf'],
     zelle: ['Wärmezelle', 'Wärmt deinen Körper ganz auf und repariert ihn'],
     impuls: ['Störimpuls', 'Lähmt nahe Maschinen für 5 Sekunden'],
     schild: ['Eisschild', 'Fängt 15 Sekunden lang Schaden ab'],

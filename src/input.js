@@ -61,6 +61,21 @@ export class Input {
     if (this.mouse) this.mouse.down = false;
   }
 
+  /** Gamepad im Duell als Tastencodes: Steuerkreuz oder Stick zielt, A legt, X tauscht, Y wertet auf, LB/RB wählt. */
+  padCodes() {
+    const pad = [...(navigator.getGamepads?.() ?? [])].find(Boolean);
+    if (!pad) return [];
+    const down = (i) => !!pad.buttons[i]?.pressed, x = pad.axes[0] ?? 0, y = pad.axes[1] ?? 0;
+    const now = {
+      Enter: down(0), KeyQ: down(2), KeyE: down(3), Prev: down(4), Next: down(5), pause: down(9),
+      ArrowUp: down(12) || y < -0.6, ArrowDown: down(13) || y > 0.6, ArrowLeft: down(14) || x < -0.6, ArrowRight: down(15) || x > 0.6,
+    };
+    const fresh = Object.keys(now).filter((k) => now[k] && !this.padDuel?.[k]);
+    this.padDuel = now;
+    if (fresh.includes('pause')) this.pulses.add('pause');
+    return fresh.filter((k) => k !== 'pause');
+  }
+
   /** origin = Bildschirmposition der Spielfigur, zum Zielen mit der Maus. */
   read(origin) {
     let mx = 0, my = 0, aim = null, fire = this.keys.has('Space') || this.fireTouch.size > 0;

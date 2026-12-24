@@ -32,7 +32,20 @@ function draw(rng, odds) {
   return x < odds[0] ? 1 : x < odds[0] + odds[1] ? 2 : 3;
 }
 
-export function createDuel({ playerTier = 0, enemyTier = 1, rng }) {
+/** Zieht nach, aber nie so, dass die Auslage nur aus Einsern besteht. */
+function drawFor(rng, odds, others) {
+  const hopeless = others.length === 2 && others.every((s) => s === 1);
+  let s = draw(rng, odds);
+  while (hopeless && s === 1) s = draw(rng, odds);
+  return s;
+}
+function drawHand(rng, odds) {
+  const hand = [];
+  while (hand.length < 3) hand.push(drawFor(rng, odds, hand));
+  return hand;
+}
+
+export function createDuel({ playerTier = 0, enemyTier = 1, charges = 0, rng }) {
   const cells = CELLS.map(({ q, r }) => ({ q, r, owner: null, strength: 0, frozen: false }));
   const last = cells.length - 1;
   const half = rng.shuffle([...Array(last / 2).keys()]);
@@ -48,11 +61,10 @@ export function createDuel({ playerTier = 0, enemyTier = 1, rng }) {
       Object.assign(cells[free.pop()], { owner: side, strength: i === 0 ? 2 : 1 });
     }
   }
-  const hand = (side) => [0, 1, 2].map(() => draw(rng, perk[side].odds));
   const starter = rng.chance(0.5) ? 'warm' : 'kalt';
   return {
-    cells, playerTier, enemyTier, rng, perk, starter,
-    hands: { warm: hand('warm'), kalt: hand('kalt') },
+    cells, playerTier, enemyTier, rng, perk, starter, charges,
+    hands: { warm: drawHand(rng, perk.warm.odds), kalt: drawHand(rng, perk.kalt.odds) },
     turn: starter, moves: 0, over: false, winner: null,
   };
 }
@@ -88,7 +100,8 @@ export function play(state, handIndex, cellIndex) {
   const flips = flipsFor(state, cellIndex, strength, side);
   Object.assign(state.cells[cellIndex], { owner: side, strength });
   for (const i of flips) state.cells[i].owner = side;
-  state.hands[side][handIndex] = draw(state.rng, state.perk[side].odds);
+  const rest = state.hands[side].filter((_, i) => i !== handIndex);
+  state.hands[side][handIndex] = drawFor(state.rng, state.perk[side].odds, rest);
   state.moves++;
   if (state.cells.some(isFree)) {
     state.turn = other(side);
@@ -98,6 +111,27 @@ export function play(state, handIndex, cellIndex) {
     state.winner = s.warm === s.kalt ? 'tie' : s.warm > s.kalt ? 'warm' : 'kalt';
   }
   return { side, cell: cellIndex, strength, flips };
+}
+
+const canCharge = (state) => !state.over && state.turn === 'warm' && state.charges > 0;
+
+const sum = (hand) => hand.reduce((a, b) => a + b, 0);
+
+/** Eine Ladung tauscht die ganze eigene Auslage. Schwache Auslagen werden dabei sicher besser. */
+export function swapHand(state) {
+  if (!canCharge(state)) return false;
+  state.charges--;
+  const goal = Math.min(sum(state.hands.warm) + 1, 6);
+  do state.hands.warm = drawHand(state.rng, state.perk.warm.odds); while (sum(state.hands.warm) < goal);
+  return true;
+}
+
+/** Eine Ladung hebt einen eigenen Kristall um eine Stärke, höchstens auf 3. */
+export function upgrade(state, handIndex) {
+  if (!canCharge(state) || !(state.hands.warm[handIndex] < 3)) return false;
+  state.charges--;
+  state.hands.warm[handIndex]++;
+  return true;
 }
 
 /** Beste Kipp-Ausbeute der Gegenseite nach einem gedachten Zug. */

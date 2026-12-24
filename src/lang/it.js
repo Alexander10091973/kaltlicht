@@ -12,6 +12,7 @@ export default {
     heat: 'I corpi presi in prestito si raffreddano. Le sorgenti termali scaldano e riparano. In un corpo altrui le macchine ti notano solo da vicino o quando spari.',
     duel: 'Campo di brace: a turno si posano cristalli. I più forti ribaltano i vicini più deboli. Vince chi alla fine ha più celle.',
     strength: 'I rombi sotto le macchine ne indicano il livello. Tutti i valori sono nella guida alle macchine del menu.',
+    charge: 'Cariche: raccogli fino a tre esagoni rosa. In duello una carica cambia tutti e tre i cristalli o aumenta di 1 quello scelto. Tastiera: Q cambia, E potenzia.',
     items: 'Oggetti: puoi portarne fino a tre. Tocca il simbolo per usarne uno, ognuno vale una sola volta. Le macchine distrutte a volte ne lasciano cadere.',
     service: 'Console di servizio: ogni tanto l’ape le attiva. Finché brillano puoi prenderti un vantaggio e vedere per 45 secondi tutte le macchine della sezione. Anche la console del nucleo le mostra.',
     hazards: 'Attenzione: alcune piastre si scaricano a ritmo e si illuminano per avvisarti. Le fenditure scintillanti nel pavimento ti spostano altrove.',
@@ -52,12 +53,14 @@ export default {
     winTitle: 'Kaltgrund risplende', winText: 'Tutte le dodici sezioni sono calde. Il ghiacciaio brilla color ambra.', score: 'Punti: {score}', record: 'Nuovo record!',
   },
   duel: {
+    swap: 'Cambia', upgrade: 'Potenzia', noCharge: 'Nessuna carica rimasta', maxed: 'Questo cristallo ha già forza 3',
     timeout: 'Tempo scaduto: mossa casuale', notYet: 'Non è ancora il tuo turno', frozen: 'Questa cella è ghiacciata', taken: 'Questa cella è occupata',
     youStart: 'Inizi tu', foeStarts: 'Inizia {name}', yourTurn: 'Tocca a te', foeTurn: 'Turno di {name}', tray: 'I tuoi cristalli',
     rule: 'I cristalli forti ribaltano i vicini più deboli. Vince la maggioranza.', win: 'Conquistato!', lose: 'Respinto!', tie: 'Pareggio',
   },
   sections: ['Camera stagna', 'Serra', 'Stazione pompe', 'Officina', 'Archivio', 'Sala turbine', 'Sala trivelle', 'Centrale radio', 'Cella frigorifera', 'Grotta di cristallo', 'Galleria degli specchi', 'Nucleo di brace'],
   items: {
+    ladung: ['Carica', 'Solo in duello: cambia tutti e tre i cristalli o ne potenzia uno'],
     zelle: ['Cella termica', 'Scalda del tutto il tuo corpo e lo ripara'],
     impuls: ['Impulso di disturbo', 'Paralizza le macchine vicine per 5 secondi'],
     schild: ['Scudo di ghiaccio', 'Assorbe i danni per 15 secondi'],

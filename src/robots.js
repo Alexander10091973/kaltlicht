@@ -31,4 +31,6 @@ export const HELPERS = {
 };
 export const HELPER_IDS = Object.keys(HELPERS);
 
+// Ladungen liegen wie Gegenstände herum, zählen aber getrennt und wirken nur im Duell.
+export const CHARGE = 'ladung', MAX_CHARGES = 3;
 export const ITEMS = ['zelle', 'impuls', 'schild', 'koeder', 'kristall'];

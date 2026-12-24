@@ -2,7 +2,7 @@
 // Ohne DOM. Gleicher Seed ergibt gleiche Anlage.
 import { makeRng } from './rng.js';
 import { T } from './tiles.js';
-import { ITEMS } from './robots.js';
+import { ITEMS, CHARGE } from './robots.js';
 
 export const LINKS = [[0, 1], [1, 2], [1, 3], [2, 4], [3, 4], [4, 5], [3, 6], [5, 7], [6, 7], [7, 8], [7, 9], [8, 10], [9, 10], [10, 11]];
 
@@ -266,9 +266,9 @@ function makeLevel(rng, id) {
     if (goals.length) level.traps.push({ x: s.x, y: s.y, to: rng.pick(goals) });
     spots.splice(spots.indexOf(s), 1);
   }
-  for (let i = 0; i < (id < 2 ? 1 : 2); i++) {
+  for (let i = 0; i < (id < 2 ? 2 : 3); i++) {
     const s = spare();
-    if (s) level.loot.push({ id: rng.pick(ITEMS), x: s.x, y: s.y });
+    if (s) level.loot.push({ id: i === 0 ? CHARGE : rng.pick(ITEMS), x: s.x, y: s.y });
   }
 
   // Maschinen, mit Abstand zu allen Ankunftspunkten

@@ -1,6 +1,6 @@
 // Spielablauf ohne DOM: Bewegung, Kampf, Maschinenverhalten, Übernahme, Wärme.
 // Einheiten sind Kacheln und Sekunden. Ereignisse landen in game.events (Ton, Effekte, Meldungen).
-import { ROBOTS, HELPERS, ITEMS } from './robots.js';
+import { ROBOTS, HELPERS, ITEMS, CHARGE, MAX_CHARGES } from './robots.js';
 import { T } from './tiles.js';
 import { makeStation, distances, tileAt, blocksMove, doorAt, hazardState, openGate } from './world.js';
 import { makeRng } from './rng.js';
@@ -11,7 +11,7 @@ const LEAP_TIME = 0.28, LEAP_SPEED = 12, LEAP_PAUSE = 0.9;
 const COOL_WARNING = 12;
 const ZAP_DAMAGE = 9, SLOW_TIME = 2.2, SLOW = 0.45;
 const BOSS_HP = 1.5, SEALED = 0.5; // versiegelte Leitmaschinen nehmen nur halben Schaden
-const DROP_CHANCE = 0.16;
+const DROP_CHANCE = 0.16, CHARGE_CHANCE = 0.12;
 export const SAVE_VERSION = 2;
 export const MAX_ITEMS = 3;
 /** Vorteile einer bedienten Dienstkonsole, zusätzlich zur Ortung aller Maschinen. */
@@ -53,8 +53,9 @@ export class Game {
     const start = this.levels[0].start;
     this.levelId = save?.levelId ?? 0;
     this.player = save ? { ...save.player } : {
-      id: 'motte', x: start.x + 0.5, y: start.y + 0.5, angle: 0, hp: ROBOTS.motte.hp, lightHp: ROBOTS.motte.hp, heat: 0, sparks: 2,
+      id: 'motte', x: start.x + 0.5, y: start.y + 0.5, angle: 0, hp: ROBOTS.motte.hp, lightHp: ROBOTS.motte.hp, heat: 0, sparks: 2, charges: 1,
     };
+    this.player.charges = this.player.charges ?? 1; // Spielstände aus 2.0 kennen keine Ladungen
     this.player.items = [...(this.player.items ?? [])];
     Object.assign(this.player, { slow: 0, reveal: 0, shield: 0, shieldTime: 0, charge: 0, zapped: 0, vx: 0, vy: 0, cool: 0, leap: 0, leapPause: 0, safe: 2, hurt: 0, loud: 0, ramPause: 0 });
     this.level.visited = true;
@@ -71,10 +72,10 @@ export class Game {
   }
 
   toSave() {
-    const { id, x, y, angle, hp, lightHp, heat, items, sparks } = this.player;
+    const { id, x, y, angle, hp, lightHp, heat, items, sparks, charges } = this.player;
     return {
       version: SAVE_VERSION, seed: this.seed, time: this.time, score: this.score, levelId: this.levelId,
-      player: { id, x, y, angle, hp, lightHp, heat, sparks, items: [...items] },
+      player: { id, x, y, angle, hp, lightHp, heat, sparks, charges, items: [...items] },
       levels: this.levels.map((l) => ({
         loot: l.loot.map((o) => ({ ...o })), gate: !!l.gate?.open, core: !!l.core?.used,
         cleared: l.cleared, mapped: !!l.mapped, visited: !!l.visited,
@@ -225,15 +226,16 @@ export class Game {
   collect() {
     const p = this.player;
     this.level.loot = this.level.loot.filter((o) => {
-      if (p.items.length >= MAX_ITEMS || Math.hypot(o.x + 0.5 - p.x, o.y + 0.5 - p.y) > 0.65) return true;
-      p.items.push(o.id);
+      const full = o.id === CHARGE ? p.charges >= MAX_CHARGES : p.items.length >= MAX_ITEMS;
+      if (full || Math.hypot(o.x + 0.5 - p.x, o.y + 0.5 - p.y) > 0.65) return true;
+      if (o.id === CHARGE) p.charges++; else p.items.push(o.id);
       this.emit('item', { id: o.id, x: p.x, y: p.y });
       return false;
     });
   }
 
-  dropItem(x, y) {
-    this.level.loot.push({ id: this.rng.pick(ITEMS), x: Math.floor(x), y: Math.floor(y) });
+  dropItem(x, y, id = this.rng.pick(ITEMS)) {
+    this.level.loot.push({ id, x: Math.floor(x), y: Math.floor(y) });
   }
 
   useItem(slot) {
@@ -432,6 +434,7 @@ export class Game {
     if (r.hp > 0) { this.emit('hit', { x: r.x, y: r.y }); return; }
     this.score += ROBOTS[r.id].score * (r.boss ? 2 : 1);
     if (r.boss || this.rng.chance(DROP_CHANCE)) this.dropItem(r.x, r.y);
+    else if (this.rng.chance(CHARGE_CHANCE)) this.dropItem(r.x, r.y, CHARGE);
     this.emit('explode', { x: r.x, y: r.y, id: r.id });
   }
 
