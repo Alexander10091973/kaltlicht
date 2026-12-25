@@ -121,7 +121,7 @@ function showTitle(confirm = false) {
   $('hud').hidden = true;
   audio.music('title');
   const stored = scores.loadGame(), save = stored?.version === SAVE_VERSION ? stored : null, best = scores.best(scores.current);
-  const sheet = el('div', { className: 'sheet' }, wordmark('Kaltlicht'), el('p', { className: 'tag', textContent: t('menu.tagline') }));
+  const sheet = el('div', { className: 'sheet' }, wordmark(document.title), el('p', { className: 'tag', textContent: t('menu.tagline') }));
   if (save) sheet.append(button(t('menu.resume'), () => start(save), true));
   sheet.append(button(t('menu.start'), () => (save && !confirm ? showTitle(true) : startFresh(save)), !save));
   if (confirm) sheet.append(el('p', { className: 'note', textContent: t('menu.overwrite') }));
@@ -150,7 +150,7 @@ function showInstall() {
   const note = (key) => el('p', { className: 'note', textContent: t(`install.${key}`) });
   const apk = (main) => {
     const link = el('a', { className: main ? 'main' : '', href: apkUrl(update || VERSION), textContent: t('install.download') });
-    link.setAttribute('download', 'kaltlicht.apk');
+    link.setAttribute('download', 'bot-control.apk');
     return link;
   };
   const sheet = el('div', { className: 'sheet' }, el('h2', { textContent: update ? t('install.update', { v: update }) : t('install.button') }));

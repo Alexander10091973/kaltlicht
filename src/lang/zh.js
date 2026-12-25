@@ -2,7 +2,7 @@ export default {
   label: '简体中文',
   menu: {
     version: '版本 {v}', settings: '设置', language: '语言', sound: '声音',
-    tagline: '把光带回冰川', start: '新游戏', resume: '继续游戏', help: '玩法说明',
+    tagline: '解放科考站', start: '新游戏', resume: '继续游戏', help: '玩法说明',
     back: '返回', pause: '暂停', quit: '回到标题', music: '音乐', sfx: '音效', on: '开', off: '关', best: '最高分：{score}',
     overwrite: '已保存的进度将被覆盖。再点一次确认。',
   },
@@ -65,7 +65,7 @@ export default {
     update: '下载新版本 {v}',
     download: '下载应用',
     load: '点击下面的“下载应用”。如果浏览器发出警告，请选择“仍然下载”。',
-    open: '打开下载好的文件“kaltlicht.apk”。',
+    open: '打开下载好的文件“bot-control.apk”。',
     allow: '如果 Android 提示“未知应用”：在设置中允许，然后返回并点击“安装”。',
     keeps: '新版本会覆盖旧版本。名字、成绩和进度都会保留。',
     separate: 'APK 是独立的应用，有自己的记录和进度。要使用共享排行榜，请在应用里再填一次令牌。',
@@ -75,7 +75,7 @@ export default {
     goal: {
       title: '游戏目标',
       entries: {
-        story: ['背景', 'Kaltgrund 是一座冰层深处的地热电站。严寒降临后，机器把一切温暖都当成故障。'],
+        story: ['背景', 'Kaltgrund 是一座冰层深处的科考站，靠地热供暖。严寒降临后，机器把一切温暖都当成故障。'],
         aim: ['你的目标', '清除全部十二个区域里的敌对机器。每清除一个区域，温暖的光就会回到那里。'],
         sparks: ['备用火花 ✦', '飞蛾熄灭时，一颗火花会把它重新点燃。开局有两颗，每恢复三个区域再得一颗。'],
         save: ['存档', '游戏会自动保存，例如暂停或切换区域时。每个用户名都有自己的进度。'],

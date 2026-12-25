@@ -2,7 +2,7 @@ export default {
   label: 'Italiano',
   menu: {
     version: 'Versione {v}', settings: 'Impostazioni', language: 'Lingua', sound: 'Audio',
-    tagline: 'Riporta la luce nel ghiacciaio', start: 'Nuova partita', resume: 'Continua', help: 'Come si gioca',
+    tagline: 'Libera la stazione di ricerca', start: 'Nuova partita', resume: 'Continua', help: 'Come si gioca',
     back: 'Indietro', pause: 'Pausa', quit: 'Torna al titolo', music: 'Musica', sfx: 'Suoni', on: 'sì', off: 'no', best: 'Record: {score}',
     overwrite: 'La partita salvata verrà sostituita. Tocca di nuovo per confermare.',
   },
@@ -65,7 +65,7 @@ export default {
     update: 'Scarica la versione {v}',
     download: 'Scarica l’app',
     load: 'Tocca «Scarica l’app» qui sotto. Se il browser avvisa, scegli «Scarica comunque».',
-    open: 'Apri il file scaricato «kaltlicht.apk».',
+    open: 'Apri il file scaricato «bot-control.apk».',
     allow: 'Se Android chiede delle «app sconosciute»: consenti nelle impostazioni, torna indietro e tocca «Installa».',
     keeps: 'La nuova versione sostituisce la vecchia. Nomi, risultati e partite restano.',
     separate: 'L’APK è un’app a parte e ha elenchi e partite propri. Per la classifica comune inserisci lì di nuovo il token.',
@@ -75,7 +75,7 @@ export default {
     goal: {
       title: 'Le basi',
       entries: {
-        story: ['La situazione', 'Kaltgrund è una centrale geotermica nel cuore del ghiaccio. Dopo la grande gelata le macchine considerano un guasto tutto ciò che è caldo.'],
+        story: ['La situazione', 'Kaltgrund è una stazione di ricerca nel cuore del ghiaccio, riscaldata dal calore della terra. Dopo la grande gelata le macchine considerano un guasto tutto ciò che è caldo.'],
         aim: ['Il tuo obiettivo', 'Spegni tutte le macchine ostili nelle dodici sezioni. In ogni sezione liberata torna la luce calda.'],
         sparks: ['Scintille di riserva ✦', 'Quando Falena si spegne, una scintilla la riaccende. Parti con due e ne ottieni una ogni tre sezioni liberate.'],
         save: ['Salvataggio', 'Il gioco salva da solo, per esempio in pausa e quando cambi sezione. Ogni nome utente ha la propria partita.'],

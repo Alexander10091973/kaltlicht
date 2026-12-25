@@ -2,7 +2,7 @@ export default {
   label: 'English',
   menu: {
     version: 'Version {v}', settings: 'Settings', language: 'Language', sound: 'Sound',
-    tagline: 'Bring the light back into the glacier', start: 'New game', resume: 'Continue', help: 'How to play',
+    tagline: 'Free the research station', start: 'New game', resume: 'Continue', help: 'How to play',
     back: 'Back', pause: 'Paused', quit: 'Quit to title', music: 'Music', sfx: 'Sounds', on: 'on', off: 'off', best: 'Best score: {score}',
     overwrite: 'This replaces your saved run. Tap again to confirm.',
   },
@@ -65,7 +65,7 @@ export default {
     update: 'Get new version {v}',
     download: 'Download app',
     load: 'Tap “Download app” below. If the browser warns you, choose “Download anyway”.',
-    open: 'Open the downloaded file “kaltlicht.apk”.',
+    open: 'Open the downloaded file “bot-control.apk”.',
     allow: 'If Android asks about “unknown apps”: allow it in the settings, go back and tap “Install”.',
     keeps: 'The new version replaces the old one. Names, results and saved games are kept.',
     separate: 'The APK is a separate app and keeps its own lists and saved games. For the shared list, enter the token there once more.',
@@ -75,7 +75,7 @@ export default {
     goal: {
       title: 'The basics',
       entries: {
-        story: ['The situation', 'Kaltgrund is a geothermal plant deep in the ice. Since the great cold, its machines treat anything warm as a fault.'],
+        story: ['The situation', 'Kaltgrund is a research station deep in the ice, heated from the depths of the earth. Since the great cold, its machines treat anything warm as a fault.'],
         aim: ['Your goal', 'Shut down every hostile machine in all twelve sections. The warm light returns to each section you clear.'],
         sparks: ['Spare sparks ✦', 'When Moth goes out, a spark relights it. You start with two and earn one for every three sections cleared.'],
         save: ['Saving', 'The game saves by itself, for example when you pause or change sections. Each user name has its own saved game.'],

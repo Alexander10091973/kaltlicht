@@ -65,4 +65,4 @@ export async function findUpdate(fetcher = (...args) => fetch(...args)) {
 }
 
 /** Adresse der APK; die Version darin umgeht alte Kopien im Zwischenspeicher. */
-export const apkUrl = (version) => `${SITE}downloads/kaltlicht.apk?v=${version}`;
+export const apkUrl = (version) => `${SITE}downloads/bot-control.apk?v=${version}`;

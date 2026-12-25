@@ -1,9 +1,9 @@
-# Kaltlicht – Bauplan
+# Bot-Control – Bauplan (früher „Kaltlicht“)
 
 Eigenständiges Spiel. Keine Namen, Nummern, Karten, Grafiken, Duelle, Layouts oder Klänge
 aus bestehenden Spielen übernehmen.
 
-**Welt:** Kaltgrund, ein Erdwärmekraftwerk tief im Gletscher. Ein Kälteeinbruch hat den Takt der
+**Welt:** Kaltgrund, eine Forschungsstation tief im Gletscher. Ein Kälteeinbruch hat den Takt der
 Maschinen verstellt: Sie halten alles Warme für einen Fehler. Du bist *Motte*, ein kleines
 fliegendes Wartungslicht. Wer eine Sektion von allen feindlichen Maschinen befreit, bringt ihr das warme Licht
 zurück: kaltes Blau wird zu Bernstein.

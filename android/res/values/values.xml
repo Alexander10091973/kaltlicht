@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Kaltlicht</string>
+    <string name="app_name" translatable="false">Bot-Control</string>
     <color name="ice">#0a2530</color>
     <style name="Game" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/ice</item>

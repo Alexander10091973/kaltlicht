@@ -1,9 +1,9 @@
-# Kaltlicht
+# Bot-Control
 
 Ein Roboter-Actionspiel von oben, im Geist der 8-Bit-Zeit, für Browser und Android.
-*A top-down robot action game for browser and Android. Playable in English, German and Italian.*
+*A top-down robot action game for browser and Android. Playable in English, German, Italian, French and Simplified Chinese.*
 
-Kaltgrund ist ein Erdwärmekraftwerk tief im Gletscher. Seit dem Kälteeinbruch halten seine Maschinen alles
+Kaltgrund ist eine Forschungsstation tief im Gletscher. Seit dem Kälteeinbruch halten seine Maschinen alles
 Warme für einen Fehler. Du bist **Motte**, ein kleines Wartungslicht: schwach, aber fähig, auf stärkere Maschinen
 zu springen und ihren Körper im Taktikduell **Glutfeld** zu übernehmen. Befreie alle zwölf Sektionen, dann kehrt
 das warme Licht zurück. Jeder neue Lauf erzeugt eine neue Anlage, der Spielstand wird automatisch gesichert.
@@ -54,7 +54,7 @@ Speicher des Geräts (`src/scores.js`).
 Mit einem GitHub-Token zählt ein Gerät zur gemeinsamen Liste (`src/online.js`). Die Ergebnisse liegen dann zusätzlich im
 privaten Repo `kaltlicht-ergebnisse`, eine Datei pro Monat. Einrichten:
 
-1. [Token anlegen](https://github.com/settings/personal-access-tokens/new?name=Kaltlicht&description=Bestenliste&contents=write)
+1. [Token anlegen](https://github.com/settings/personal-access-tokens/new?name=Bot-Control&description=Bestenliste&contents=write)
    mit *Only select repositories* → `kaltlicht-ergebnisse` und *Contents: Read and write*.
 2. Im Spiel unter **Bestenliste → Online-Liste** einfügen und verbinden.
 
@@ -70,6 +70,12 @@ Neue Version: Nummer in `package.json` und `src/version.js` ändern, ein Test ve
 
 Der Knopf im Menü erscheint von selbst, und `npm test` meldet fehlende Texte.
 
+## Name
+
+Das Spiel hieß bis Version 2.6 „Kaltlicht“. Webadresse, Repo, Android-Paket und Speicherschlüssel heißen weiter so, damit
+Links, Updates und Spielstände erhalten bleiben. Der sichtbare Name steht in `index.html`, `manifest.webmanifest` und
+`android/res/values/values.xml`.
+
 ## App installieren
 
 Auf Android im Titelbild der [Browser-Version](https://alexander10091973.github.io/kaltlicht/) auf **App installieren** tippen.
@@ -81,7 +87,7 @@ Beim Erhöhen der Version auch `CACHE` in `sw.js` anpassen, neue Dateien dort in
 ## Android-APK bauen
 
 ```
-ANDROID_HOME=/pfad/zum/sdk android/build.sh     # erzeugt dist/kaltlicht.apk, mit eigenem KEYSTORE auch downloads/kaltlicht.apk
+ANDROID_HOME=/pfad/zum/sdk android/build.sh     # erzeugt dist/kaltlicht.apk, mit eigenem KEYSTORE auch downloads/
 ```
 
 Benötigt werden JDK 17 und die SDK-Pakete `platforms;android-35` und `build-tools;35.0.0`. Für Updates muss

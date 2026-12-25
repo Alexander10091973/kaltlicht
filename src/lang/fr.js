@@ -2,7 +2,7 @@ export default {
   label: 'Français',
   menu: {
     version: 'Version {v}', settings: 'Réglages', language: 'Langue', sound: 'Son',
-    tagline: 'Ramène la lumière dans le glacier', start: 'Nouvelle partie', resume: 'Continuer', help: 'Mode d’emploi',
+    tagline: 'Libère la station de recherche', start: 'Nouvelle partie', resume: 'Continuer', help: 'Mode d’emploi',
     back: 'Retour', pause: 'Pause', quit: 'Écran titre', music: 'Musique', sfx: 'Bruitages', on: 'oui', off: 'non', best: 'Record : {score}',
     overwrite: 'La partie sauvegardée sera remplacée. Touche encore une fois pour confirmer.',
   },
@@ -65,7 +65,7 @@ export default {
     update: 'Télécharger la version {v}',
     download: 'Télécharger l’appli',
     load: 'Touche « Télécharger l’appli » ci-dessous. Si le navigateur t’avertit, choisis « Télécharger quand même ».',
-    open: 'Ouvre le fichier téléchargé « kaltlicht.apk ».',
+    open: 'Ouvre le fichier téléchargé « bot-control.apk ».',
     allow: 'Si Android parle d’« applis inconnues » : autorise-les dans les paramètres, reviens et touche « Installer ».',
     keeps: 'La nouvelle version remplace l’ancienne. Noms, résultats et parties sont conservés.',
     separate: 'L’APK est une appli à part et a ses propres listes et parties. Pour la liste commune, saisis-y le jeton encore une fois.',
@@ -75,7 +75,7 @@ export default {
     goal: {
       title: 'L’essentiel',
       entries: {
-        story: ['La situation', 'Kaltgrund est une centrale géothermique au cœur de la glace. Depuis le grand froid, ses machines prennent toute chaleur pour une panne.'],
+        story: ['La situation', 'Kaltgrund est une station de recherche au cœur de la glace, chauffée par la chaleur de la terre. Depuis le grand froid, ses machines prennent toute chaleur pour une panne.'],
         aim: ['Ton but', 'Neutralise toutes les machines hostiles des douze secteurs. La lumière chaude revient dans chaque secteur libéré.'],
         sparks: ['Étincelles de secours ✦', 'Quand Phalène s’éteint, une étincelle la rallume. Tu commences avec deux et tu en gagnes une tous les trois secteurs libérés.'],
         save: ['Sauvegarde', 'Le jeu sauvegarde tout seul, par exemple en pause ou en changeant de secteur. Chaque nom d’utilisateur a sa propre partie.'],

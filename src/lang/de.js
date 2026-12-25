@@ -2,7 +2,7 @@ export default {
   label: 'Deutsch',
   menu: {
     version: 'Version {v}', settings: 'Einstellungen', language: 'Sprache', sound: 'Ton',
-    tagline: 'Bring das Licht zurück in den Gletscher', start: 'Neues Spiel', resume: 'Weiterspielen', help: 'Anleitung',
+    tagline: 'Befreie die Forschungsstation', start: 'Neues Spiel', resume: 'Weiterspielen', help: 'Anleitung',
     back: 'Zurück', pause: 'Pause', quit: 'Zum Titel', music: 'Musik', sfx: 'Geräusche', on: 'an', off: 'aus', best: 'Bestwert: {score}',
     overwrite: 'Der gespeicherte Lauf wird ersetzt. Zum Bestätigen noch einmal tippen.',
   },
@@ -65,7 +65,7 @@ export default {
     update: 'Neue Version {v} laden',
     download: 'App herunterladen',
     load: 'Unten auf „App herunterladen“ tippen. Falls der Browser warnt: „Trotzdem herunterladen“.',
-    open: 'Die geladene Datei „kaltlicht.apk“ öffnen.',
+    open: 'Die geladene Datei „bot-control.apk“ öffnen.',
     allow: 'Fragt Android nach „unbekannten Apps“: in den Einstellungen erlauben, zurückgehen und „Installieren“ tippen.',
     keeps: 'Die neue Version kommt über die alte. Namen, Ergebnisse und Spielstände bleiben erhalten.',
     separate: 'Die APK ist eine eigene App und führt eigene Listen und Spielstände. Für die gemeinsame Liste trägst du den Token dort noch einmal ein.',
@@ -75,7 +75,7 @@ export default {
     goal: {
       title: 'Worum es geht',
       entries: {
-        story: ['Die Lage', 'Kaltgrund ist ein Erdwärmekraftwerk tief im Eis. Seit dem Kälteeinbruch halten die Maschinen alles Warme für einen Fehler.'],
+        story: ['Die Lage', 'Kaltgrund ist eine Forschungsstation tief im Eis, beheizt mit Erdwärme. Seit dem Kälteeinbruch halten die Maschinen alles Warme für einen Fehler.'],
         aim: ['Dein Ziel', 'Schalte in allen zwölf Sektionen jede feindliche Maschine aus. Dann kehrt dort das warme Licht zurück.'],
         sparks: ['Ersatzfunken ✦', 'Erlischt Motte, zündet ein Funke sie neu. Du startest mit zwei und bekommst für je drei befreite Sektionen einen dazu.'],
         save: ['Speichern', 'Das Spiel speichert von selbst, etwa bei Pause und Sektionswechsel. Jeder Benutzername hat seinen eigenen Spielstand.'],
