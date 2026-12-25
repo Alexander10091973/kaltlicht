@@ -50,6 +50,9 @@ export default {
     },
   },
   install: {
+    samsung: 'Al momento il browser Samsung spesso non riesce a installare le web app: Android le blocca oppure non succede nulla. Usa Chrome.',
+    chrome: 'Apri in Chrome',
+    chromeOwn: 'Chrome ha una memoria propria. Accedi lì con il tuo nome e inserisci di nuovo il token.',
     direct: 'Installa direttamente',
     menu1: 'Apri questa pagina nel browser vero e proprio, non in una finestra dentro un’altra app.',
     menu2: 'Nel menu del browser scegli «Installa app» o «Aggiungi a schermata Home».',

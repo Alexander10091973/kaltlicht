@@ -50,6 +50,9 @@ export default {
     },
   },
   install: {
+    samsung: 'En ce moment, le navigateur Samsung n’arrive souvent pas à installer les applis web : Android les bloque, ou il ne se passe rien. Utilise plutôt Chrome.',
+    chrome: 'Ouvrir dans Chrome',
+    chromeOwn: 'Chrome a son propre stockage. Connecte-toi là-bas avec ton nom et saisis le jeton encore une fois.',
     direct: 'Installer directement',
     menu1: 'Ouvre cette page dans ton navigateur, pas dans une fenêtre à l’intérieur d’une autre appli.',
     menu2: 'Dans le menu du navigateur, choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».',

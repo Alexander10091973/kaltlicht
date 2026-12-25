@@ -50,6 +50,9 @@ export default {
     },
   },
   install: {
+    samsung: 'Der Samsung-Browser kann Web-Apps zurzeit oft nicht richtig installieren: Android blockiert sie, oder es passiert einfach nichts. Nimm dafür Chrome.',
+    chrome: 'In Chrome öffnen',
+    chromeOwn: 'Chrome hat einen eigenen Speicher. Melde dich dort mit deinem Namen an und trage den Token noch einmal ein.',
     direct: 'Direkt installieren',
     menu1: 'Öffne diese Seite direkt in deinem Browser, also nicht als Fenster in einer anderen App.',
     menu2: 'Wähle im Browser-Menü „App installieren“ oder „Zum Startbildschirm hinzufügen“.',

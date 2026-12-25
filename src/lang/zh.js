@@ -50,6 +50,9 @@ export default {
     },
   },
   install: {
+    samsung: '三星浏览器目前常常无法正确安装网页应用：Android 会拦截，或者什么都不发生。请改用 Chrome。',
+    chrome: '在 Chrome 中打开',
+    chromeOwn: 'Chrome 有自己的存储空间。请在那里用你的名字登录，并再填一次令牌。',
     direct: '直接安装',
     menu1: '请在浏览器中打开本页面，而不是在其他应用的内嵌窗口里。',
     menu2: '在浏览器菜单中选择“安装应用”或“添加到主屏幕”。',

@@ -14,7 +14,7 @@ import { diamonds, compare, ratings, values } from './strength.js';
 import { createScores, safeStorage, MAX_NAME } from './scores.js';
 import { createOnline, REPO } from './online.js';
 import { VERSION } from './version.js';
-import { here, findUpdate, apkUrl, canInstall, installDirect, watchInstall } from './install.js';
+import { here, findUpdate, apkUrl, canInstall, installDirect, isSamsung, chromeLink, watchInstall } from './install.js';
 import { t, initLanguage, setLanguage, getLanguage, languages } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
@@ -157,12 +157,14 @@ function showInstall() {
   if (update) sheet.append(steps('load', 'open', 'allow'), apk(true), note('keeps'));
   else if (device === 'ios') sheet.append(steps('ios1', 'ios2', 'ios3'));
   else {
-    if (canInstall()) {
+    if (device === 'android' && isSamsung(navigator.userAgent)) {
+      sheet.append(el('p', { textContent: t('install.samsung') }), el('a', { className: 'main', href: chromeLink(), textContent: t('install.chrome') }), note('chromeOwn'));
+    } else if (canInstall()) {
       sheet.append(button(t('install.direct'), async () => {
         if (await installDirect()) { installed = true; showTitle(); } else showInstall();
       }, true));
-    } else sheet.append(steps('menu1', 'menu2'));
-    sheet.append(note('shared'));
+      sheet.append(note('shared'));
+    } else sheet.append(steps('menu1', 'menu2'), note('shared'));
     if (device === 'android') {
       const other = el('details', {}, el('summary', { textContent: t('install.apk') }), steps('load', 'open', 'allow'), apk(false), note('separate'));
       sheet.append(other);
@@ -764,6 +766,10 @@ function frame(now) {
 initLanguage();
 resize();
 showTitle();
+if (new URLSearchParams(location.search).has('install')) { // aus dem Samsung-Browser hierher geschickt
+  history.replaceState(null, '', location.pathname);
+  if (offersInstall()) showInstall();
+}
 if (device !== 'app') {
   watchInstall((done) => {
     if (done) installed = true;

@@ -19,6 +19,17 @@ export const here = () => platform({
   standalone: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
 });
 
+/**
+ * Der Samsung-Browser bietet die Installation zwar an, seine App-Pakete blockiert Android ab Version 14 aber oft
+ * oder verwirft sie stillschweigend (github.com/SamsungInternet/support/issues/123). Dort geht es über Chrome.
+ */
+export const isSamsung = (ua) => /Android/.test(ua) && /SamsungBrowser/.test(ua);
+/** Link, der dieselbe Seite in Chrome öffnet und dort gleich das Installationsblatt zeigt. */
+export function chromeLink(site = SITE) {
+  const page = `${site}?install`;
+  return `${page.replace(/^https/, 'intent')}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(page)};end`;
+}
+
 let offer = null; // Angebot des Browsers, die Web-App einzurichten
 export const canInstall = () => offer !== null;
 

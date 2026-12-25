@@ -50,6 +50,9 @@ export default {
     },
   },
   install: {
+    samsung: 'Samsung’s browser often cannot install web apps properly at the moment: Android blocks them, or simply nothing happens. Use Chrome instead.',
+    chrome: 'Open in Chrome',
+    chromeOwn: 'Chrome has its own storage. Log in there with your name and enter the token once more.',
     direct: 'Install directly',
     menu1: 'Open this page in your browser itself, not in a window inside another app.',
     menu2: 'In the browser menu choose “Install app” or “Add to Home screen”.',
