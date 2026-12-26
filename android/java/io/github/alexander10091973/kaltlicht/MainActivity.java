@@ -20,7 +20,8 @@ import java.util.Collections;
 public class MainActivity extends Activity {
     // ES-Module und localStorage brauchen eine https-Herkunft; alle Anfragen werden lokal beantwortet.
     private static final String HOST = "kaltlicht.invalid";
-    private static final String UPDATE_URL = "https://alexander10091973.github.io/kaltlicht/package.json";
+    /** Versionsabfrage; das Repo hieß früher kaltlicht, siehe src/install.js. */
+    private static final String UPDATE_URLS = "https://alexander10091973\\.github\\.io/(bot-control|kaltlicht)/package\\.json";
     private WebView web;
 
     @Override
@@ -61,7 +62,7 @@ public class MainActivity extends Activity {
 
     /** Liefert die Spieldateien aus der APK. Nach außen dürfen nur Bestenliste (GitHub-API) und Versionsabfrage. */
     private WebResourceResponse serve(Uri url) {
-        if ("https".equals(url.getScheme()) && ("api.github.com".equals(url.getHost()) || UPDATE_URL.equals(url.toString()))) return null;
+        if ("https".equals(url.getScheme()) && ("api.github.com".equals(url.getHost()) || url.toString().matches(UPDATE_URLS))) return null;
         String path = url.getPath() == null ? "" : url.getPath().substring(1);
         if (HOST.equals(url.getHost())) {
             try {

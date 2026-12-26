@@ -72,8 +72,8 @@ Der Knopf im Menü erscheint von selbst, und `npm test` meldet fehlende Texte.
 
 ## Name
 
-Das Spiel hieß bis Version 2.6 „Kaltlicht“. Webadresse, Repo, Android-Paket und Speicherschlüssel heißen weiter so, damit
-Links, Updates und Spielstände erhalten bleiben. Der sichtbare Name steht in `index.html`, `manifest.webmanifest` und
+Das Spiel hieß bis Version 2.6 „Kaltlicht“. Android-Paket und Speicherschlüssel heißen weiter so, damit
+Updates und Spielstände erhalten bleiben. Die Webseite läuft unter `/bot-control/` und `/kaltlicht/`, je nach Repo-Name. Der sichtbare Name steht in `index.html`, `manifest.webmanifest` und
 `android/res/values/values.xml`.
 
 ## App installieren

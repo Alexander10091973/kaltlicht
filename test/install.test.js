@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { platform, isSamsung, chromeLink, isNewer, findUpdate } from '../src/install.js';
+import { platform, isSamsung, chromeLink, isNewer, findUpdate, apkUrl } from '../src/install.js';
 import { VERSION } from '../src/version.js';
 
 test('erkennt App, Android-Browser und andere Geräte', () => {
@@ -23,9 +23,14 @@ test('meldet nur neuere Versionen und verkraftet Ausfälle', async () => {
   assert.equal(isNewer('2.10.0', '2.9.9'), true);
   assert.equal(isNewer('2.4.0', '2.4.0'), false);
   assert.equal(isNewer('1.9.9', '2.0.0'), false);
-  const site = (version) => async () => ({ json: async () => ({ version }) });
+  const site = (version) => async () => ({ ok: true, json: async () => ({ version }) });
   assert.equal(await findUpdate(site('99.0.0')), '99.0.0');
   assert.equal(await findUpdate(site(VERSION)), null);
+  const only = (name) => async (url) => (url.includes(name) ? { ok: true, json: async () => ({ version: '99.0.0' }) } : { ok: false });
+  assert.equal(await findUpdate(only('/kaltlicht/')), '99.0.0');
+  assert.match(apkUrl('99.0.0'), /\/kaltlicht\/downloads/);
+  assert.equal(await findUpdate(only('/bot-control/')), '99.0.0');
+  assert.match(apkUrl('99.0.0'), /\/bot-control\/downloads/);
   assert.equal(await findUpdate(site('kaputt')), null);
   assert.equal(await findUpdate(async () => { throw new TypeError('offline'); }), null);
 });

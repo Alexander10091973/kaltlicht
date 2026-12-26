@@ -1,6 +1,7 @@
 // Service Worker der Web-App: Netz zuerst, damit Updates sofort ankommen; ohne Netz aus dem Speicher.
 // Version und Dateiliste prüft test/install.test.js.
-const CACHE = 'kaltlicht-2.7.0';
+const CACHE = 'kaltlicht-2.8.0';
+const OLD_PATH = '/kaltlicht/', NEW_PATH = '/bot-control/';
 const FILES = [
   'index.html',
   'style.css',
@@ -57,6 +58,8 @@ self.addEventListener('fetch', (event) => {
     const cache = await caches.open(CACHE);
     try {
       const response = await fetch(file, { cache: 'no-cache' });
+      // Nach der Umbenennung des Repos: alte Lesezeichen und Apps zur neuen Adresse weiterleiten.
+      if (request.mode === 'navigate' && response.status === 404 && url.pathname.startsWith(OLD_PATH)) return Response.redirect(NEW_PATH);
       if (response.ok) cache.put(file, response.clone());
       return response;
     } catch (offline) {

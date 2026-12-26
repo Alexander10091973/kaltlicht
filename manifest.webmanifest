@@ -1,7 +1,6 @@
 {
   "name": "Bot-Control",
   "short_name": "Bot-Control",
-  "id": "/kaltlicht/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
