@@ -34,6 +34,5 @@ export KEYSTORE_PASS
 rm -f dist/kaltlicht.apk.idsig
 if [ "$KEYSTORE" != "$PWD/dist/test.keystore" ]; then # nur echte Signaturen kommen auf die Webseite
   mkdir -p downloads && cp dist/kaltlicht.apk downloads/bot-control.apk
-  cp dist/kaltlicht.apk downloads/kaltlicht.apk # Update-Adresse der Apps 2.4 bis 2.6
 fi
 echo "Fertig: dist/kaltlicht.apk ($VERSION)"

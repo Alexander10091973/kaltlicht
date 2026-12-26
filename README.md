@@ -52,10 +52,10 @@ Wer sich mit einem Benutzernamen anmeldet, bekommt einen eigenen Spielstand. Bes
 Speicher des Geräts (`src/scores.js`).
 
 Mit einem GitHub-Token zählt ein Gerät zur gemeinsamen Liste (`src/online.js`). Die Ergebnisse liegen dann zusätzlich im
-privaten Repo `kaltlicht-ergebnisse`, eine Datei pro Monat. Einrichten:
+privaten Repo `bot-control-ergebnisse`, eine Datei pro Monat. Einrichten:
 
 1. [Token anlegen](https://github.com/settings/personal-access-tokens/new?name=Bot-Control&description=Bestenliste&contents=write)
-   mit *Only select repositories* → `kaltlicht-ergebnisse` und *Contents: Read and write*.
+   mit *Only select repositories* → `bot-control-ergebnisse` und *Contents: Read and write*.
 2. Im Spiel unter **Bestenliste → Online-Liste** einfügen und verbinden.
 
 Der Token wird nur auf dem Gerät gespeichert und gehört nie in den Quelltext: Webseite und APK sind öffentlich lesbar.
@@ -73,12 +73,12 @@ Der Knopf im Menü erscheint von selbst, und `npm test` meldet fehlende Texte.
 ## Name
 
 Das Spiel hieß bis Version 2.6 „Kaltlicht“. Android-Paket und Speicherschlüssel heißen weiter so, damit
-Updates und Spielstände erhalten bleiben. Die Webseite läuft unter `/bot-control/` und `/kaltlicht/`, je nach Repo-Name. Der sichtbare Name steht in `index.html`, `manifest.webmanifest` und
+Updates und Spielstände erhalten bleiben. Der sichtbare Name steht in `index.html`, `manifest.webmanifest` und
 `android/res/values/values.xml`.
 
 ## App installieren
 
-Auf Android im Titelbild der [Browser-Version](https://alexander10091973.github.io/kaltlicht/) auf **App installieren** tippen.
+Auf Android im Titelbild der [Browser-Version](https://alexander10091973.github.io/bot-control/) auf **App installieren** tippen.
 Der Browser richtet das Spiel dann direkt als Web-App ein (`manifest.webmanifest`, `sw.js`), es läuft auch ohne Netz.
 Alternativ gibt es dort die APK aus `downloads/`. Sie ist eine eigene App mit eigenen Spielständen und meldet neue Versionen.
 

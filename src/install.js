@@ -4,10 +4,7 @@
 import { VERSION } from './version.js';
 
 const APP_HOST = 'kaltlicht.invalid'; // Adresse der Spieldateien in der APK, siehe MainActivity
-// Adressen der Webseite, neue zuerst: bis zur Umbenennung des Repos gilt noch die alte.
-const SITES = ['https://alexander10091973.github.io/bot-control/', 'https://alexander10091973.github.io/kaltlicht/'];
-/** Im Browser die eigene Adresse, in der APK die, unter der sich zuletzt eine Version fand. */
-let site = globalThis.location && location.hostname !== APP_HOST ? new URL('./', location.href).href : SITES[0];
+const SITE = 'https://alexander10091973.github.io/bot-control/';
 
 /** 'app' (läuft in der APK) | 'web-app' (schon installiert) | 'ios' | 'android' | 'desktop' */
 export function platform({ hostname = '', ua = '', touch = 0, standalone = false } = {}) {
@@ -28,8 +25,8 @@ export const here = () => platform({
  */
 export const isSamsung = (ua) => /Android/.test(ua) && /SamsungBrowser/.test(ua);
 /** Link, der dieselbe Seite in Chrome öffnet und dort gleich das Installationsblatt zeigt. */
-export function chromeLink(from = site) {
-  const page = `${from}?install`;
+export function chromeLink(site = SITE) {
+  const page = `${site}?install`;
   return `${page.replace(/^https/, 'intent')}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(page)};end`;
 }
 
@@ -60,18 +57,12 @@ export function isNewer(a, b) {
 
 /** Nummer einer neueren Version oder null. Wirft nie; ohne Netz gibt es eben keinen Hinweis. */
 export async function findUpdate(fetcher = (...args) => fetch(...args)) {
-  for (const address of SITES) {
-    try {
-      const res = await fetcher(`${address}package.json`, { cache: 'no-store' });
-      if (!res.ok) continue;
-      const { version } = await res.json();
-      if (!/^\d+\.\d+\.\d+$/.test(version)) continue;
-      site = address;
-      return isNewer(version, VERSION) ? version : null;
-    } catch { /* nächste Adresse versuchen */ }
-  }
-  return null;
+  try {
+    const res = await fetcher(`${SITE}package.json`, { cache: 'no-store' });
+    const { version } = await res.json();
+    return /^\d+\.\d+\.\d+$/.test(version) && isNewer(version, VERSION) ? version : null;
+  } catch { return null; }
 }
 
 /** Adresse der APK; die Version darin umgeht alte Kopien im Zwischenspeicher. */
-export const apkUrl = (version) => `${site}downloads/bot-control.apk?v=${version}`;
+export const apkUrl = (version) => `${SITE}downloads/bot-control.apk?v=${version}`;

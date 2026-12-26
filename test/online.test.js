@@ -17,7 +17,7 @@ function github({ key = 'gut' } = {}) {
   hub.fetch = async (url, { method = 'GET', headers, body }) => {
     if (hub.offline) throw new TypeError('offline');
     if (headers.Authorization !== `Bearer ${key}`) return reply(401);
-    const path = url.split('/kaltlicht-ergebnisse')[1];
+    const path = url.split('/bot-control-ergebnisse')[1];
     if (path === '') return reply(200);
     if (path === '/contents/results') return files.size ? reply(200, [...files].map(([name, f]) => ({ name, sha: f.sha }))) : reply(404);
     const name = path.split('/').pop(), file = files.get(name);

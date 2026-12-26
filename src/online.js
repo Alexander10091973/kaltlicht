@@ -1,6 +1,6 @@
 // Gemeinsame Bestenliste: Ergebnisse liegen als results/JJJJ-MM.json in einem privaten GitHub-Repo.
 // Den Zugang gibt ein Token, den man auf dem Gerät einträgt. Er steht nie im Quelltext.
-export const REPO = 'Alexander10091973/kaltlicht-ergebnisse';
+export const REPO = 'Alexander10091973/bot-control-ergebnisse';
 const API = `https://api.github.com/repos/${REPO}`;
 const TOKEN = 'kaltlicht.token';
 const TRIES = 4, TIMEOUT = 20000;
